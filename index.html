@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hệ Thống Quản Lý Nhà Hàng - Bia Vườn Nhà Bi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          spacing: {
+            '4.5': '1.125rem', 
+          },
+          fontSize: {
+            'xxs': '0.75rem',     // 12px
+            'xs': '0.875rem',     // 14px
+            'sm': '1rem',         // 16px
+            'base': '1.125rem',   // 18px
+            'lg': '1.25rem',      // 20px
+            'xl': '1.5rem',       // 24px
+            '2xl': '1.875rem',    // 30px
+            '3xl': '2.25rem',     // 36px
+          },
+          colors: {
+            slate: {
+              55: '#f8fafc', 
+              150: '#f1f5f9', 
+              205: '#e2e8f0', 
+              250: '#cbd5e1', 
+              255: '#94a3b8', 
+              355: '#64748b', 
+              505: '#475569', 
+              655: '#334155', 
+              850: '#1e293b', 
+              955: '#0f172a', 
+            },
+            amber: {
+              450: '#f59e0b',
+              550: '#d97706',
+              850: '#92400e',
+            },
+            emerald: {
+              50: '#ecfdf5',
+              250: '#a7f3d0',
+              450: '#10b981',
+              955: '#064e3b',
+            },
+            rose: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              250: '#fda4af',
+              655: '#be123c',
+              750: '#9f1239',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
+    body { 
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+      touch-action: pan-y; 
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    body.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+    body.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Transitions & Shadows */
+    .transition-all-200 {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .shadow-premium {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 8px -1px rgba(15, 23, 42, 0.02);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .shadow-premium-hover {
+      box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Premium Font Weights & Sizing Balance */
+    h1, h2, h3, h4, h5, h6 {
+      letter-spacing: -0.015em;
+    }
+    
+    .font-black {
+      font-weight: 800 !important; /* Balanced slightly from 900 for a cleaner scannable look */
+      letter-spacing: -0.01em;
+    }
+    
+    table th {
+      letter-spacing: 0.04em;
+    }
+
+    /* Glow states */
+    .glow-amber-light {
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.15), inset 0 0 0 1.5px rgba(245, 158, 11, 0.25);
+    }
+    .glow-emerald-light {
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.15), inset 0 0 0 1.5px rgba(16, 185, 129, 0.25);
+    }
+
+    /* LED Pulse animation */
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+    .led-pulse {
+      animation: ledPulse 1.8s infinite ease-in-out;
+    }
+
+    /* Fading Tab switcher */
+    .view-section {
+      animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- THEME SYSTEM (DARK & LIGHT MODE OVERRIDES) --- */
+    body.dark {
+      background-color: #0b0f19 !important;
+      color: #cbd5e1 !important;
+    }
+    
+    body.dark aside, 
+    body.dark header, 
+    body.dark .bg-white,
+    body.dark #add-dish-modal > div,
+    body.dark #detail-bill-modal > div,
+    body.dark #vietqr-payment-modal > div,
+    body.dark #temp-bill-modal > div {
+      background-color: #141c2f !important;
+      border-color: #24314c !important;
+      color: #f8fafc !important;
+    }
+    
+    body.dark .bg-slate-50, 
+    body.dark .bg-slate-55,
+    body.dark .bg-slate-100, 
+    body.dark .bg-slate-55\/50, 
+    body.dark .bg-slate-50\/60,
+    body.dark .bg-slate-50\/50,
+    body.dark .bg-slate-50\/70,
+    body.dark .bg-slate-50\/30,
+    body.dark #bill-items-container,
+    body.dark #vietqr-payment-modal .bg-slate-50,
+    body.dark #detail-bill-modal .bg-slate-55,
+    body.dark #add-dish-modal .bg-slate-50,
+    body.dark #add-dish-modal .bg-slate-50\/50,
+    body.dark #add-dish-modal .bg-slate-50\/30 {
+      background-color: #0c111e !important;
+    }
+    
+    body.dark .border-slate-200, 
+    body.dark .border-slate-100, 
+    body.dark .border-slate-150,
+    body.dark .border-slate-205,
+    body.dark .border-slate-250,
+    body.dark .border-slate-255 {
+      border-color: #24314c !important;
+    }
+
+    body.dark .text-slate-900, 
+    body.dark .text-slate-800, 
+    body.dark .text-slate-955,
+    body.dark .text-slate-850,
+    body.dark .text-slate-700 {
+      color: #f8fafc !important;
+    }
+    
+    body.dark .text-slate-600, 
+    body.dark .text-slate-650, 
+    body.dark .text-slate-655, 
+    body.dark .text-slate-500,
+    body.dark .text-slate-505 {
+      color: #94a3b8 !important;
+    }
+    
+    body.dark .text-slate-400,
+    body.dark .text-slate-450,
+    body.dark .text-slate-455 {
+      color: #64748b !important;
+    }
+
+    body.dark #pos-table-grid > div:not(.bg-amber-500\/10):not(.bg-emerald-50) {
+      background-color: #141c2f !important;
+      border-color: #24314c !important;
+    }
+    
+    body.dark #pos-table-grid > div:not(.bg-amber-500\/10):not(.bg-emerald-50) span {
+      color: #f8fafc !important;
+    }
+    
+    body.dark #pos-table-grid > div.bg-amber-500\/10 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+      border-color: #f59e0b !important;
+    }
+    
+    body.dark #pos-table-grid > div.bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+      border-color: #10b981 !important;
+    }
+
+    body.dark #pos-table-grid > div.bg-emerald-50 span {
+      color: #34d399 !important;
+    }
+
+    body.dark .nav-btn.bg-amber-500\/10 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+      color: #fbbf24 !important;
+      border-color: #fbbf24 !important;
+    }
+    
+    body.dark .zone-filter-btn.bg-amber-500 {
+      background-color: #f59e0b !important;
+      color: #0f172a !important;
+    }
+
+    body.dark .zone-filter-btn:not(.bg-amber-500) {
+      color: #cbd5e1 !important;
+    }
+    body.dark .zone-filter-btn:not(.bg-amber-500):hover {
+      background-color: #24314c !important;
+    }
+    
+    body.dark #toggle-sound-btn.bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+      border-color: rgba(16, 185, 129, 0.3) !important;
+      color: #34d399 !important;
+    }
+
+    body.dark #toggle-sound-btn.bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.3) !important;
+      color: #f43f5e !important;
+    }
+    
+    body.dark header button[onclick="resetDataSystem()"] {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(244, 63, 94, 0.3) !important;
+      color: #f43f5e !important;
+    }
+    
+    body.dark input, body.dark select, body.dark textarea {
+      background-color: #0c111e !important;
+      border-color: #24314c !important;
+      color: #f8fafc !important;
+    }
+
+    body.dark #kitchen-container-orders > div {
+      background-color: #141c2f !important;
+      border-color: #24314c !important;
+    }
+
+    body.dark #kitchen-container-orders > div .bg-white {
+      background-color: #0c111e !important;
+      border-color: #24314c !important;
+    }
+    
+    body.dark .dark-toggle-panel {
+      background-color: #0c111e !important;
+      border-color: #24314c !important;
+    }
+
+    /* --- TACTILE ACTIONS & PREMIUM EFFECTS --- */
+    button, 
+    .nav-btn,
+    .zone-filter-btn,
+    #pos-table-grid > div {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      position: relative;
+    }
+    
+    button:active, 
+    .nav-btn:active,
+    .zone-filter-btn:active,
+    #pos-table-grid > div:active {
+      transform: scale(0.95) !important;
+      filter: brightness(0.93);
+    }
+    
+    #pos-table-grid > div:active {
+      transform: scale(0.96) !important;
+    }
+
+    /* Quick Beer Bouncy Badge */
+    .quick-beer-badge {
+      position: absolute;
+      top: -8px;
+      right: 12px;
+      background: #ef4444; /* bright red */
+      color: white !important;
+      font-weight: 900;
+      font-size: 11px !important;
+      padding: 2px 7px !important;
+      border-radius: 9999px !important;
+      border: 2px solid white;
+      animation: bounceIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+      z-index: 20;
+      line-height: normal !important;
+    }
+    body.dark .quick-beer-badge {
+      border-color: #141c2f;
+    }
+    
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* --- MOBILE RESPONSIVE OPTIMIZATIONS (TACTILE & EASIER TO TAP) --- */
+    @media (max-width: 768px) {
+      aside { display: none !important; }
+      .view-section { display: none !important; }
+      #view-pos { 
+        display: block !important; 
+        height: calc(100vh - 4.5rem) !important; 
+        overflow-y: auto !important; 
+        padding-bottom: 60px !important; 
+        background-color: #f8fafc !important;
+      }
+      body.dark #view-pos {
+        background-color: #0b0f19 !important;
+      }
+      
+      header button[onclick="resetDataSystem()"], #clock { display: none !important; }
+      header { 
+        padding: 0.75rem 1rem !important; 
+        height: 60px !important; 
+        background-color: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02) !important;
+      }
+      body.dark header {
+        background-color: #141c2f !important;
+        border-bottom-color: #24314c !important;
+      }
+      
+      header h2 { font-size: 1.1rem !important; width: auto !important; font-weight: 700; color: #0f172a !important; letter-spacing: -0.015em; }
+      header #toggle-sound-btn { padding: 0.4rem 0.6rem !important; border-radius: 0.75rem !important; }
+      
+      /* CỰC KỲ DỄ BẤM - BÀN PHÍM TACTILE */
+      #pos-table-grid { 
+        grid-template-columns: repeat(2, 1fr) !important; 
+        gap: 0.8rem !important; 
+        padding: 0.8rem 0.4rem !important; 
+      }
+      #pos-table-grid > div { 
+        height: 110px !important; 
+        padding: 1rem !important; 
+        border-radius: 1.25rem !important; 
+        border-width: 2px !important;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.02) !important;
+      }
+      #pos-table-grid span { font-size: 1.1rem !important; font-weight: 800; letter-spacing: -0.01em; }
+      
+      /* Mobile Drawer (Slide-up Panel) màu sáng rõ nét */
+      #mobile-swipe-panel {
+        display: none; 
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100vw !important;
+        height: 85vh !important;
+        max-height: 85vh !important;
+        z-index: 100 !important;
+        margin-top: 0 !important;
+        border-radius: 2.25rem 2.25rem 0 0 !important;
+        border: 2px solid #cbd5e1 !important;
+        border-top: 5px solid #f59e0b !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 -15px 40px rgba(15, 23, 42, 0.15) !important;
+        flex-direction: column !important;
+        transform: translateY(100%);
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      }
+      body.dark #mobile-swipe-panel {
+        border-color: #24314c !important;
+        border-top-color: #f59e0b !important;
+        background-color: #141c2f !important;
+        box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.4) !important;
+      }
+      #mobile-swipe-panel.show-mobile-fullscreen {
+        display: flex !important;
+        transform: translateY(0) !important;
+      }
+      #bill-items-container { 
+        flex: 1 1 0% !important; 
+        max-height: none !important; 
+        overflow-y: auto !important; 
+        padding: 1.5rem 1.25rem !important; 
+        background-color: #f8fafc !important;
+      }
+      body.dark #bill-items-container {
+        background-color: #0c111e !important;
+      }
+      
+      /* Tăng kích thước nút tương tác di động siêu to dễ ấn */
+      #btn-trigger-add-dish { 
+        padding: 1rem 1.5rem !important; 
+        font-size: 1rem !important; 
+        border-radius: 1rem !important;
+        height: 52px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #btn-print-bill, #btn-checkout-bill { 
+        padding: 1.1rem !important; 
+        font-size: 1.05rem !important; 
+        font-weight: 900 !important; 
+        border-radius: 1.25rem !important; 
+        height: 56px !important;
+      }
+      
+      /* Nút gọi nhanh bia trên mobile */
+      #mobile-swipe-panel button[onclick^="handleQuickBeerTap"] {
+        padding: 1.1rem 0.5rem !important;
+        border-radius: 1.5rem !important;
+        height: 76px !important;
+      }
+
+      /* Modal buttons & inputs */
+      #add-dish-modal button,
+      #vietqr-payment-modal button,
+      #detail-bill-modal button {
+        height: 54px !important;
+        font-size: 0.95rem !important;
+        border-radius: 1.1rem !important;
+      }
+      
+      .zone-filter-btn {
+        padding: 0.75rem 1.1rem !important;
+        font-size: 0.85rem !important;
+        border-radius: 1rem !important;
+      }
+
+      .scrollable-pills::-webkit-scrollbar { display: none !important; }
+      .scrollable-pills { -ms-overflow-style: none !important; scrollbar-width: none !important; }
+      main { height: 100vh !important; overflow: hidden !important; background-color: #f1f5f9 !important; }
+      main > div.flex-1 { padding: 0.25rem !important; }
+    }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-slate-100 text-slate-900">
+
+  <!-- Lớp phủ tối mờ khi mở Hóa đơn trên Điện thoại -->
+  <div id="mobile-drawer-backdrop" onclick="closeMobileBillFullscreen()" class="fixed inset-0 bg-slate-900/60 z-[90] hidden backdrop-blur-xs transition-opacity duration-300"></div>
+
+  <!-- ASIDE: Sidebar chính (Desktop/Tablet) màu sáng chuyên nghiệp giống Stripe/Shopify -->
+  <aside class="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between z-10">
+    <div>
+      <!-- Brand Logo -->
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="bg-gradient-to-br from-amber-450 to-amber-500 p-2.5 rounded-xl text-slate-950 shadow-md shadow-amber-500/20">
+            <i data-lucide="beer" class="w-5.5 h-5.5"></i>
+          </div>
+          <div>
+            <h1 class="font-serif font-bold text-lg leading-none tracking-wide text-slate-900">Nhà Bi <span class="font-sans font-medium text-amber-600 text-xs italic tracking-normal">POS</span></h1>
+            <span class="text-[9px] text-slate-400 font-extrabold uppercase tracking-widest mt-1 block">Hệ thống quản lý v2026</span>
+          </div>
+        </div>
+        <!-- Theme Toggle Desktop -->
+        <button id="theme-toggle-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-all duration-200 active:scale-90 shadow-sm border border-slate-200/60">
+          <i data-lucide="sun" class="w-4.5 h-4.5 text-amber-500"></i>
+        </button>
+      </div>
+      <!-- List Menu chọn Tab -->
+      <nav class="p-4 space-y-1">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Bảng Điều Khiển</span>
+        </button>
+        <button onclick="switchTab('pos')" id="btn-pos" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent">
+          <i data-lucide="armchair" class="w-5 h-5"></i><span>Sơ Đồ Bàn & Gọi Món</span>
+        </button>
+        <button onclick="switchTab('kitchen')" id="btn-kitchen" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent relative">
+          <i data-lucide="chef-hat" class="w-5 h-5"></i><span>Điều Phối Nhà Bếp</span>
+          <span id="kitchen-badge" class="absolute right-3 bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full hidden leading-none">0</span>
+        </button>
+        <button onclick="switchTab('bar')" id="btn-bar" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent relative">
+          <i data-lucide="wine" class="w-5 h-5"></i><span>Điều Phối Quầy Bar</span>
+          <span id="bar-badge" class="absolute right-3 bg-blue-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full hidden leading-none">0</span>
+        </button>
+        <button onclick="switchTab('menu-mgr')" id="btn-menu-mgr" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent">
+          <i data-lucide="utensils-crossed" class="w-5 h-5"></i><span>Quản Lý Thực Đơn</span>
+        </button>
+        <button onclick="switchTab('inventory-mgr')" id="btn-inventory-mgr" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent">
+          <i data-lucide="boxes" class="w-5 h-5"></i><span>Quản Lý Kho</span>
+        </button>
+        <button onclick="switchTab('simulator')" id="btn-simulator" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all-200 font-extrabold text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-900 border border-dashed border-slate-200 mt-4">
+          <i data-lucide="qr-code" class="w-5 h-5 text-amber-500 animate-pulse"></i><span class="text-amber-600">Giả Lập Quét Mã</span>
+        </button>
+      </nav>
+    </div>
+    <!-- Bottom Footer -->
+    <div class="p-4 border-t border-slate-100 text-center text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">
+      &copy; 2026 Bia Vườn Nhà Bi
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-50">
+    
+    <!-- TOP HEADER -->
+    <header class="bg-white border-b border-slate-200/80 h-16 flex items-center justify-between px-6 shrink-0 z-20 shadow-xs">
+      <div class="flex items-center space-x-3">
+        <h2 id="header-title" class="text-lg font-black text-slate-900 tracking-tight">Bảng Điều Khiển</h2>
+      </div>
+      
+      <div class="flex items-center space-x-3">
+        <!-- ĐỒNG BỘ CHỈ BÁO SHEET (BRIGHT DESIGN) -->
+        <div id="sync-status-indicator" class="flex items-center space-x-2 bg-slate-55 px-3.5 py-1.5 rounded-xl border border-slate-200 transition-all duration-300">
+          <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full led-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" id="sync-dot"></span>
+          <span class="text-xs font-black text-slate-700 tracking-wide hidden sm:inline" id="sync-text">Đã đồng bộ</span>
+          <button id="btn-sync-retry" onclick="fetchDataFromSheets()" class="hidden text-slate-500 hover:text-amber-600 transition" title="Đồng bộ lại">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Theme Switcher -->
+        <button id="theme-toggle-btn-mobile" onclick="toggleTheme()" class="md:hidden w-8.5 h-8.5 rounded-xl bg-slate-100 flex items-center justify-center transition shadow-sm border border-slate-200 active:scale-90">
+          <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+        </button>
+
+        <button id="toggle-sound-btn" onclick="toggleSoundSystem()" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-250/60 text-xs font-black px-3.5 py-1.5 rounded-xl transition duration-150">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span id="sound-status-text" class="hidden sm:inline">Âm thanh: BẬT</span>
+        </button>
+        <div id="clock" class="text-xs font-extrabold tracking-wide text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200"></div>
+        <button onclick="resetDataSystem()" class="text-xs font-black text-rose-655 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 border border-rose-200/50 px-3.5 py-1.5 rounded-xl transition flex items-center space-x-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Cài lại dữ liệu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT TABS -->
+    <div class="flex-1 p-6 overflow-y-auto custom-scrollbar bg-slate-50">
+      
+      <!-- TAB 1: BẢNG ĐIỀU KHIỂN (DASHBOARD) -->
+      <section id="view-dashboard" class="space-y-6 view-section">
+        <!-- Thẻ thống kê màu sáng rõ nét -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium flex items-center justify-between hover:border-slate-300 transition-all duration-200">
+            <div>
+              <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Doanh Thu Hôm Nay</p>
+              <h3 id="stat-revenue" class="text-2xl font-black mt-1.5 text-slate-900 tracking-tight">0đ</h3>
+            </div>
+            <div class="bg-emerald-50 text-emerald-600 border border-emerald-100 p-3.5 rounded-2xl"><i data-lucide="dollar-sign" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium flex items-center justify-between hover:border-slate-300 transition-all duration-200">
+            <div>
+              <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Số Đơn Hoàn Thành</p>
+              <h3 id="stat-orders" class="text-2xl font-black mt-1.5 text-slate-900 tracking-tight">0</h3>
+            </div>
+            <div class="bg-blue-50 text-blue-600 border border-blue-100 p-3.5 rounded-2xl"><i data-lucide="receipt" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium flex items-center justify-between hover:border-slate-300 transition-all duration-200">
+            <div>
+              <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Bàn Đang Hoạt Động</p>
+              <h3 id="stat-active-tables" class="text-2xl font-black mt-1.5 text-slate-900 tracking-tight">0/20</h3>
+            </div>
+            <div class="bg-amber-50 text-amber-600 border border-amber-100 p-3.5 rounded-2xl"><i data-lucide="users" class="w-6 h-6"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium flex items-center justify-between hover:border-slate-300 transition-all duration-200">
+            <div>
+              <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Món Chờ Bếp</p>
+              <h3 id="stat-pending-cooking" class="text-2xl font-black mt-1.5 text-slate-900 tracking-tight">0</h3>
+            </div>
+            <div class="bg-rose-50 text-rose-600 border border-rose-100 p-3.5 rounded-2xl"><i data-lucide="clock" class="w-6 h-6"></i></div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ & Top Bán Chạy -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium lg:col-span-2">
+            <h4 class="font-black text-slate-900 mb-4 flex items-center gap-2 text-sm uppercase tracking-wider"><i data-lucide="bar-chart-3" class="text-amber-500 w-5 h-5"></i>Phân Tích Doanh Thu Nhóm Món</h4>
+            <div class="h-64 flex items-center justify-center">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-250/60 shadow-premium flex flex-col">
+            <h4 class="font-black text-slate-900 mb-4 flex items-center gap-2 text-sm uppercase tracking-wider"><i data-lucide="award" class="text-amber-500 w-5 h-5"></i>Món Bán Chạy Nhất</h4>
+            <div id="top-items-list" class="space-y-3 overflow-y-auto custom-scrollbar flex-1 pr-1">
+              <p class="text-sm text-slate-450 text-center py-8">Chưa có dữ liệu</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng hóa đơn gần đây -->
+        <div class="bg-white rounded-2xl border border-slate-250/60 shadow-premium overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+            <h4 class="font-black text-slate-900 flex items-center gap-2 text-sm uppercase tracking-wider"><i data-lucide="history" class="text-slate-600 w-5 h-5"></i>Lịch Sử Hóa Đơn Gần Đây</h4>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-3.5">Mã Hóa Đơn</th>
+                  <th class="px-6 py-3.5">Bàn</th>
+                  <th class="px-6 py-3.5">Thời gian</th>
+                  <th class="px-6 py-3.5 text-center">Số lượng món</th>
+                  <th class="px-6 py-3.5 text-right">Tổng thanh toán</th>
+                </tr>
+              </thead>
+              <tbody id="recent-invoice-table" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SƠ ĐỒ BÀN & GỌI MÓN (POS) -->
+      <section id="view-pos" class="hidden grid grid-cols-1 xl:grid-cols-3 gap-6 h-full view-section">
+        
+        <!-- Grid bàn -->
+        <div class="xl:col-span-2 space-y-4 flex flex-col h-full">
+          
+          <!-- Thanh chọn phân khu -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-250/60 shadow-premium flex flex-wrap gap-2 items-center justify-between shrink-0">
+            <div class="flex flex-wrap gap-1" id="pos-zone-filters">
+              <button onclick="filterPosTables('all')" id="zone-btn-all" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl bg-amber-500 text-slate-955 shadow-md shadow-amber-500/10 transition">Tất cả</button>
+              <button onclick="filterPosTables('via_he')" id="zone-btn-via_he" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Vỉa Hè</button>
+              <button onclick="filterPosTables('trong_nha')" id="zone-btn-trong_nha" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Trong Nhà</button>
+              <button onclick="filterPosTables('dao_tien')" id="zone-btn-dao_tien" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Đào Tiên</button>
+              <button onclick="filterPosTables('san')" id="zone-btn-san" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Sân Vườn</button>
+              <button onclick="filterPosTables('loc_vung')" id="zone-btn-loc_vung" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Lộc Vừng</button>
+              <button onclick="filterPosTables('khac')" id="zone-btn-khac" class="zone-filter-btn px-3.5 py-2 text-xs font-black rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Khác</button>
+            </div>
+            
+            <div id="selected-table-badge" class="text-xs font-black text-amber-850 bg-amber-500/10 border border-amber-200 px-3.5 py-2 rounded-xl">
+              Vui lòng chọn bàn thao tác
+            </div>
+          </div>
+          
+          <div id="pos-table-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 overflow-y-auto custom-scrollbar flex-1 pr-1"></div>
+
+        </div>
+
+        <!-- Drawer hóa đơn trượt màu sáng rõ nét -->
+        <div id="mobile-swipe-panel" class="bg-white rounded-2xl border border-slate-250/80 shadow-premium flex flex-col h-full overflow-hidden">
+          
+          <!-- Thanh vuốt đóng Mobile -->
+          <div class="md:hidden flex justify-center py-2.5 shrink-0 bg-slate-50 border-b border-slate-150">
+            <button onclick="closeMobileBillFullscreen()" class="w-16 h-1.5 bg-slate-300 rounded-full active:bg-slate-450 transition"></button>
+          </div>
+
+          <div class="p-4.5 border-b border-slate-150 bg-slate-50/60 flex justify-between items-center shrink-0">
+            <div>
+              <h3 id="bill-table-heading" class="font-black text-slate-900 text-base">Hóa Đơn Chi Tiết</h3>
+              <p id="bill-order-id" class="text-[10px] text-slate-500 uppercase tracking-widest font-extrabold mt-0.5">Bàn trống</p>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+              <button onclick="openAddItemsModal()" id="btn-trigger-add-dish" disabled class="disabled:opacity-50 disabled:cursor-not-allowed bg-amber-500 hover:bg-amber-600 text-slate-955 font-black text-xs px-4 py-2.5 rounded-xl flex items-center space-x-1.5 shadow-md shadow-amber-500/10 transition active:scale-95 h-11">
+                <i data-lucide="plus" class="w-4.5 h-4.5"></i><span>Thêm Món Gọi</span>
+              </button>
+              <button onclick="closeMobileBillFullscreen()" class="md:hidden w-9 h-9 rounded-xl bg-slate-200 active:bg-slate-300 flex items-center justify-center text-slate-700 hover:text-slate-955 font-black text-sm transition">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Món trong hóa đơn -->
+          <div id="bill-items-container" class="flex-1 overflow-y-auto custom-scrollbar p-4.5 space-y-3.5 bg-slate-55/50">
+            <div class="text-center py-16 text-slate-400 flex flex-col items-center justify-center space-y-3">
+              <i data-lucide="armchair" class="w-10 h-10 text-slate-300"></i>
+              <p class="text-xs font-bold">Chọn một bàn bất kỳ bên trái để gọi món / kiểm tra.</p>
+            </div>
+          </div>
+
+          <!-- Gọi nhanh bia cho nhân viên (Nút to thêm cho thật tay khi bấm, CỘNG SỐ BÊN TRÊN EMOJI) -->
+          <div class="bg-slate-100 p-3 flex justify-between items-center shrink-0 md:hidden border-t border-slate-200 shadow-inner">
+            <div class="text-slate-500 text-[10px] font-black w-9 text-center uppercase leading-none mr-2">Gọi<br>Nhanh</div>
+            
+            <button onclick="handleQuickBeerTap('bia_hoi', 'Bia hơi')" class="relative flex-1 mx-1.5 py-3.5 bg-gradient-to-b from-amber-450 to-amber-500 hover:from-amber-500 hover:to-amber-550 text-slate-950 font-black rounded-2xl shadow active:scale-90 transition-all flex flex-col items-center border border-amber-600/20">
+              <span id="qb-count-bia_hoi" class="h-5 text-xs font-black text-amber-900 leading-none"></span>
+              <span class="text-2xl leading-none">🍺</span>
+              <span class="text-[10px] font-black uppercase mt-1 tracking-wider">Hơi (+1)</span>
+            </button>
+            
+            <button onclick="handleQuickBeerTap('bia_lon', 'Bia lon')" class="relative flex-1 mx-1.5 py-3.5 bg-white border-2 border-slate-300 text-slate-800 font-black rounded-2xl shadow active:scale-90 transition-all flex flex-col items-center">
+              <span id="qb-count-bia_lon" class="h-5 text-xs font-black text-slate-900 leading-none"></span>
+              <span class="text-2xl leading-none">🥫</span>
+              <span class="text-[10px] font-black uppercase mt-1 tracking-wider">Lon (+1)</span>
+            </button>
+            
+            <button onclick="handleQuickBeerTap('bia_chai', 'Bia chai')" class="relative flex-1 mx-1.5 py-3.5 bg-white border-2 border-slate-300 text-slate-800 font-black rounded-2xl shadow active:scale-90 transition-all flex flex-col items-center">
+              <span id="qb-count-bia_chai" class="h-5 text-xs font-black text-slate-900 leading-none"></span>
+              <span class="text-2xl leading-none">🍾</span>
+              <span class="text-[10px] font-black uppercase mt-1 tracking-wider">Chai (+1)</span>
+            </button>
+          </div>
+
+          <!-- Drawer Footer -->
+          <div class="p-4.5 border-t border-slate-200/90 space-y-3 bg-white shrink-0">
+            <div class="space-y-1.5 text-xs text-slate-800 font-bold">
+              <div class="flex justify-between text-slate-500">
+                <span>Số lượng phần ăn:</span>
+                <span id="bill-summary-qty" class="font-extrabold text-slate-900 text-sm">0</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-1.5 border-t border-dashed border-slate-200">
+                <span class="font-black text-slate-900 text-sm">TỔNG TẠM TÍNH:</span>
+                <span id="bill-summary-total" class="font-black text-2xl text-amber-600">0đ</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 pt-1">
+              <button onclick="printTemporaryBill()" id="btn-print-bill" disabled class="disabled:opacity-40 disabled:cursor-not-allowed border-2 border-slate-355 text-slate-700 bg-white hover:bg-slate-50 font-black text-xs py-3.5 rounded-xl transition flex items-center justify-center space-x-1.5 active:scale-95 shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i><span>Tạm tính</span>
+              </button>
+              <button onclick="checkoutActiveTable()" id="btn-checkout-bill" disabled class="disabled:opacity-40 disabled:cursor-not-allowed bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3.5 rounded-xl shadow-lg shadow-emerald-500/10 transition flex items-center justify-center space-x-1.5 active:scale-95">
+                <i data-lucide="check-square" class="w-4 h-4"></i><span>Thanh Toán</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ĐIỀU PHỐI KITCHEN -->
+      <section id="view-kitchen" class="hidden space-y-6 view-section">
+        <div class="flex border border-slate-200 bg-white p-2 rounded-xl items-center justify-between shadow-xs">
+          <div class="flex space-x-2">
+            <button onclick="switchKitchenMode('by-order')" id="ktab-by-order" class="px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md">Xem Theo Hóa Đơn</button>
+            <button onclick="switchKitchenMode('by-dish')" id="ktab-by-dish" class="px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition">Gom Nhóm Theo Món</button>
+          </div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-slate-450 px-3">Cập nhật tự động thời gian thực</span>
+        </div>
+        
+        <div id="kitchen-container-orders" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        
+        <div id="kitchen-container-dishes" class="hidden bg-white rounded-2xl border border-slate-200 shadow-premium overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-4">Tên món ăn</th>
+                  <th class="px-6 py-4 text-center">Tổng số lượng cần làm</th>
+                  <th class="px-6 py-4">Chi tiết phân bổ theo bàn</th>
+                  <th class="px-6 py-4 text-right">Thao tác hàng loạt</th>
+                </tr>
+              </thead>
+              <tbody id="kitchen-dish-table-rows" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- TAB 3.5: ĐIỀU PHỐI QUẦY BAR -->
+      <section id="view-bar" class="hidden space-y-6 view-section">
+        <div class="flex border border-slate-200 bg-white p-2 rounded-xl items-center justify-between shadow-xs">
+          <div class="flex space-x-2">
+            <button onclick="switchBarMode('by-order')" id="bar-tab-by-order" class="px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md">Xem Theo Hóa Đơn</button>
+            <button onclick="switchBarMode('by-dish')" id="bar-tab-by-dish" class="px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition">Gom Nhóm Theo Nước</button>
+          </div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-slate-450 px-3">Cập nhật tự động thời gian thực</span>
+        </div>
+        
+        <div id="bar-container-orders" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        
+        <div id="bar-container-dishes" class="hidden bg-white rounded-2xl border border-slate-200 shadow-premium overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                  <th class="px-6 py-4">Tên đồ uống</th>
+                  <th class="px-6 py-4 text-center">Tổng số lượng cần chuẩn bị</th>
+                  <th class="px-6 py-4">Chi tiết phân bổ theo bàn</th>
+                  <th class="px-6 py-4 text-right">Thao tác hàng loạt</th>
+                </tr>
+              </thead>
+              <tbody id="bar-dish-table-rows" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MENU MANAGEMENT -->
+      <section id="view-menu-mgr" class="hidden bg-white rounded-2xl border border-slate-205 shadow-premium overflow-hidden view-section">
+        <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap gap-3 items-center justify-between">
+          <div class="flex items-center space-x-2 w-full sm:w-72">
+            <div class="relative w-full">
+              <input type="text" id="menu-search-input" oninput="filterMenuManagement()" class="w-full pl-9 pr-4 py-2.5 text-xs bg-white border border-slate-250 rounded-xl focus:outline-none focus:border-amber-500 text-slate-800 font-extrabold" placeholder="Tìm kiếm món ăn...">
+              <i data-lucide="search" class="w-4 h-4 text-slate-450 absolute left-3 top-3.5"></i>
+            </div>
+          </div>
+          <div class="flex space-x-2">
+            <select id="menu-filter-category" onchange="filterMenuManagement()" class="py-2 px-3.5 text-xs bg-white border border-slate-250 rounded-xl focus:outline-none text-slate-700 font-extrabold">
+              <option value="all">Tất cả danh mục</option>
+              <option value="khai_vi">Khai vị</option>
+              <option value="nuong">Nướng</option>
+              <option value="mon_xao">Xào</option>
+              <option value="mon_chien">Chiên</option>
+              <option value="mon_lau">Lẩu</option>
+              <option value="com_my">Cơm mỳ</option>
+              <option value="do_uong">Đồ uống</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                <th class="px-6 py-4">Món ăn</th>
+                <th class="px-6 py-4">Danh mục</th>
+                <th class="px-6 py-4">Đơn giá</th>
+                <th class="px-6 py-4 text-center">Trạng thái bếp</th>
+                <th class="px-6 py-4 text-right">Chỉnh sửa nhanh</th>
+              </tr>
+            </thead>
+            <tbody id="menu-mgr-table-rows" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: KHO NGUYÊN LIỆU -->
+      <section id="view-inventory-mgr" class="hidden bg-white rounded-2xl border border-slate-205 shadow-premium overflow-hidden view-section">
+        <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex justify-between items-center">
+          <h4 class="font-black text-slate-900 flex items-center gap-1.5 text-sm uppercase tracking-wider"><i data-lucide="warehouse" class="text-amber-500 w-5 h-5"></i>Tồn Kho Nguyên Liệu Thực Tế</h4>
+          <span class="text-[10px] font-black text-slate-455 uppercase tracking-widest">Hệ thống tự động trừ kho khi in bill / thanh toán</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-wider border-b border-slate-200">
+                <th class="px-6 py-4">Mã vật tư</th>
+                <th class="px-6 py-4">Tên nguyên liệu</th>
+                <th class="px-6 py-4 text-center">Số lượng tồn</th>
+                <th class="px-6 py-4">Đơn vị</th>
+                <th class="px-6 py-4">Trạng thái kho</th>
+                <th class="px-6 py-4 text-right">Điều chỉnh nhanh kho</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-rows" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 6: GIẢ LẬP QUÉT MÃ QR -->
+      <section id="view-simulator" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6 view-section">
+        <div class="lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-205 shadow-premium h-fit space-y-4">
+          <h3 class="font-black text-slate-900 text-sm flex items-center gap-1.5 uppercase tracking-wider"><i data-lucide="help-circle" class="text-amber-500 w-5 h-5"></i>Bộ giả lập quét mã QR</h3>
+          <p class="text-xs text-slate-500 leading-relaxed font-medium">Đây là bộ lập trình mô phỏng hành vi của Khách Hàng khi quét mã QR tại bàn để đặt món.</p>
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block text-[10px] font-black text-slate-500 uppercase mb-2 tracking-widest">1. Chọn Bàn Giả Lập</label>
+            <select id="sim-table-select" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50 text-slate-800 font-extrabold focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase mb-1.5 tracking-widest">2. Ghi chú của khách</label>
+            <textarea id="sim-note-input" rows="2" class="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:outline-none bg-slate-50 text-slate-800 font-bold" placeholder="Phục vụ nhanh giùm mình nhé..."></textarea>
+          </div>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex justify-between text-xs text-slate-655 font-extrabold">
+              <span>Đã chọn: <strong id="sim-summary-count" class="text-slate-900 font-black">0 món</strong></span>
+              <span>Tạm tính: <strong id="sim-summary-money" class="text-amber-600 font-black">0đ</strong></span>
+            </div>
+            <button onclick="submitSimulatedOrder()" class="w-full bg-slate-900 hover:bg-slate-850 text-white font-extrabold text-xs py-3 rounded-xl transition flex items-center justify-center space-x-1.5 active:scale-95 shadow">
+              <i data-lucide="send" class="w-4 h-4 text-amber-400"></i><span>Gửi Đơn Vào Hệ Thống POS</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="lg:col-span-2 bg-white border border-slate-205 rounded-2xl p-5 flex flex-col h-[75vh] shadow-premium">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <h4 class="text-amber-600 font-black text-xs uppercase tracking-wider">Thực đơn đặt món của khách hàng</h4>
+          </div>
+          <div id="sim-menu-container" class="flex-1 overflow-y-auto custom-scrollbar pt-3 space-y-5 pr-1"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL GỌI MÓN (Màu sáng rõ nét, nút to tactile cực kỳ dễ ấn di động) -->
+  <div id="add-dish-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-[110] p-4 animate-fadeIn">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-255 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      
+      <div class="p-4.5 border-b border-slate-200 bg-slate-50 flex justify-between items-center shrink-0">
+        <h3 class="font-black text-slate-900 text-base">Gọi Món Mới Cho <span id="modal-table-title" class="text-amber-600"></span></h3>
+        <button onclick="closeAddItemsModal()" class="w-9 h-9 rounded-xl bg-slate-200 text-slate-650 hover:text-slate-900 font-black transition flex items-center justify-center text-lg active:bg-slate-300">&times;</button>
+      </div>
+      
+      <!-- Tìm kiếm & Gọi món ngoài Menu -->
+      <div class="p-4 bg-slate-50/50 border-b border-slate-200 shrink-0 space-y-3">
+        <div class="flex gap-2">
+          <div class="relative flex-1">
+            <input type="text" id="modal-search-input" oninput="renderModalItems()" class="w-full pl-9.5 pr-4 py-3 text-xs bg-white border border-slate-250 rounded-xl focus:outline-none text-slate-900 font-extrabold focus:border-amber-500" placeholder="Tìm nhanh theo tên món ăn...">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-4"></i>
+          </div>
+          <button type="button" onclick="toggleCustomItemForm()" class="bg-amber-500/10 hover:bg-amber-500/20 border border-amber-300 text-amber-850 px-4 py-3 rounded-xl text-xs font-black flex items-center gap-1.5 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i><span class="hidden sm:inline">Món ngoài Menu</span>
+          </button>
+        </div>
+        
+        <!-- Form thêm món ngoài menu ẩn/hiện mượt mà -->
+        <div id="custom-item-form" class="hidden p-4.5 bg-amber-500/5 border border-dashed border-amber-300/80 rounded-2xl space-y-3 animate-fadeIn">
+          <div class="text-[10px] font-black text-amber-850 uppercase tracking-wider flex items-center gap-1"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Gọi món tùy chỉnh ngoài thực đơn</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="custom-item-name" class="p-3 border border-slate-250 rounded-xl text-xs font-bold w-full bg-white text-slate-900 focus:outline-none focus:border-amber-500 animate-fadeIn" placeholder="Tên món (Ví dụ: Ếch xào me...)">
+            <input type="number" id="custom-item-price" class="p-3 border border-slate-250 rounded-xl text-xs font-bold w-full bg-white text-slate-900 focus:outline-none focus:border-amber-500" placeholder="Đơn giá món (VND)">
+            <div class="flex gap-2 items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 shrink-0">SL:</span>
+              <div class="flex items-center space-x-1.5 flex-1 justify-end">
+                <button type="button" onclick="adjustCustomFormQty(-1)" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 text-slate-800 font-black rounded-lg text-xs flex items-center justify-center">-</button>
+                <span id="custom-item-qty" class="text-xs font-black w-6 text-center">1</span>
+                <button type="button" onclick="adjustCustomFormQty(1)" class="w-8 h-8 bg-amber-500 text-slate-950 font-black rounded-lg text-xs flex items-center justify-center hover:bg-amber-400">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="toggleCustomItemForm()" class="px-3 py-2 border border-slate-200 text-slate-650 font-bold bg-white">Hủy</button>
+            <button type="button" onclick="addCustomOffMenuItem()" class="px-4 py-2 bg-amber-500 text-slate-950 rounded-lg text-xs font-black shadow-md shadow-amber-500/10">Thêm vào giỏ</button>
+          </div>
+        </div>
+      </div>
+      
+      
+      <!-- Danh sách món -->
+      <div id="modal-items-list" class="flex-1 overflow-y-auto custom-scrollbar p-4.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50/30"></div>
+      
+      <div class="p-4.5 border-t border-slate-200 flex justify-end space-x-3 shrink-0 bg-white">
+        <button onclick="closeAddItemsModal()" class="px-4.5 py-3 border-2 border-slate-255 rounded-xl text-slate-600 hover:bg-slate-50 text-xs font-black transition active:scale-95">Đóng</button>
+        <button onclick="saveModalAddedItems()" class="px-5.5 py-3 bg-amber-500 hover:bg-amber-600 text-slate-955 font-black rounded-xl text-xs shadow-lg shadow-amber-500/10 transition active:scale-95">Xác Nhận Gọi Món</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwu6O2OyWvvhICHJHzj8ROw-aWWtSIlbCpIlQB71PrwQ-LHWEJy4htDnb_CraKD-PCV/exec";
+    const BANK_CONFIG = { BANK_ID: "VIB", ACCOUNT_NO: "212668866", ACCOUNT_NAME: "NGUYEN VAN MINH" };
+
+    const TABLE_NAMES = [
+      "Vỉa hè 1", "Vỉa hè 2", "Vỉa hè 3", "Vỉa hè 4", "Vỉa hè 5", "Vỉa hè 6",
+      "Trong nhà 1", "Trong nhà 2", "Trong nhà 3", "Trong nhà 4", "Trong nhà 5", "Trong nhà 6",
+      "Đào tiên ngoài", "Đào tiên trong",
+      "Sân gốc mít", "Sân cột đèn", "Sân cửa phải", "Sân cửa trái",
+      "Lộc vừng trái", "Lộc vừng phải", "Lộc vừng giữa",
+      "Bàn thêm", "Bàn ghép"
+    ];
+
+    const DEFAULT_MENU = [
+      {
+        id: "khai_vi", name: "Khai vị",
+        items: [
+          { id: "dau_ran", name: "Đậu rán", price: 30000, available: true },
+          { id: "dau_tam_hanh", name: "Đậu tẩm hành", price: 40000, available: true },
+          { id: "nem_chua", name: "Nem chua", price: 40000, available: true },
+          { id: "nem_ngua", name: "Nem ngựa", price: 80000, available: true },
+          { id: "gio_bo", name: "Giò bò", price: 60000, available: true },
+          { id: "ngo_chien", name: "Ngô chiên", price: 40000, available: true },
+          { id: "ca_chi_vang", name: "Cá chỉ vàng", price: 80000, available: true },
+          { id: "ca_mai_chao", name: "Cá mai chao", price: 110000, available: true },
+          { id: "muc_kho_nuong", name: "Mực khô nướng", price: 150000, available: true },
+          { id: "muop_dang_ruoc", name: "Mướp đắng ruốc", price: 60000, available: true },
+          { id: "top_mo_dua_chua", name: "Tóp mỡ dưa chua", price: 100000, available: true },
+          { id: "hen_xuc_phong_tom", name: "Hến xúc phồng tôm", price: 100000, available: true },
+          { id: "bo_xuc_phong_tom", name: "Bò xúc phồng tôm", price: 130000, available: true },
+          { id: "nom_tai_heo", name: "Nộm tai heo", price: 100000, available: true },
+          { id: "nom_bo", name: "Nộm bò", price: 130000, available: true },
+          { id: "nom_sua", name: "Nộm sứa", price: 100000, available: true },
+          { id: "trung_ran_la_ngai", name: "Trứng rán lá ngải", price: 60000, available: true },
+          { id: "luoi_lon_tran", name: "Lưỡi lợn trần", price: 130000, available: true },
+          { id: "quai_lac_tran", name: "Quai lạc trần", price: 130000, available: true }
+        ]
+      },
+      {
+        id: "nuong", name: "Nướng",
+        items: [
+          { id: "ga_nuong_ca_con", name: "Gà nướng cả con", price: 300000, available: true },
+          { id: "tom_nuong", name: "Tôm nướng", price: 150000, available: true },
+          { id: "hau_nuong", name: "Hàu nướng", price: 100000, available: true },
+          { id: "ca_nuong", name: "Cá nướng", price: 200000, available: true },
+          { id: "ba_chi_nuong", name: "Ba chỉ nướng", price: 130000, available: true },
+          { id: "doi_sun_nuong", name: "Dồi sụn nướng", price: 130000, available: true },
+          { id: "long_nuong", name: "Lòng nướng", price: 80000, available: true },
+          { id: "cat_nuong", name: "Cật nướng", price: 100000, available: true },
+          { id: "thap_cam_nuong", name: "Thập cẩm nướng", price: 150000, available: true }
+        ]
+      },
+      {
+        id: "mon_xao", name: "Xào",
+        items: [
+          { id: "rau_xao", name: "Rau xào", price: 40000, available: true },
+          { id: "ech_xao_mang", name: "Ếch xào măng", price: 120000, available: true },
+          { id: "ngua_xao_rau", name: "Ngựa xào rau", price: 130000, available: true },
+          { id: "bap_bo_xao_rau", name: "Bắp bò xào rau", price: 130000, available: true },
+          { id: "cho_xao_lan", name: "Chó xào lăn", price: 130000, available: true },
+          { id: "xach_xao", name: "Xách xào", price: 150000, available: true },
+          { id: "long_xao_dua", name: "Lòng xào dưa", price: 80000, available: true },
+          { id: "quai_lac_xao_rau", name: "Quai lạc xào rau", price: 150000, available: true },
+          { id: "muop_dang_xao_trung", name: "Mướp đắng xào trứng", price: 60000, available: true },
+          { id: "muc_xao", name: "Mực xào", price: 200000, available: true },
+          { id: "muc_nau_chua", name: "Mực nấu chua", price: 200000, available: true },
+          { id: "muc_hap", name: "Mực hấp", price: 200000, available: true }
+        ]
+      },
+      {
+        id: "mon_chien", name: "Chiên",
+        items: [
+          { id: "ech_rang_muoi", name: "Ếch rang muối", price: 120000, available: true },
+          { id: "ga_rang_muoi", name: "Gà rang muối", price: 150000, available: true },
+          { id: "ga_chien_mam", name: "Gà chiên mắm", price: 150000, available: true },
+          { id: "vit_rang_rieng", name: "Vịt rang riềng", price: 130000, available: true },
+          { id: "chan_ga_chien_mam", name: "Chân gà chiên mắm", price: 100000, available: true },
+          { id: "su_lon_chien_mam", name: "Sú lợn chiên mắm", price: 130000, available: true },
+          { id: "tom_rang_muoi", name: "Tôm rang muối", price: 130000, available: true },
+          { id: "ca_trung_chien_la_lot", name: "Cá trứng chiên lá lốt", price: 130000, available: true },
+          { id: "chau_chau_chien", name: "Châu chấu chiên", price: 120000, available: true },
+          { id: "ca_bong_chien_la_not", name: "Cá bống chiên lá nốt", price: 120000, available: true },
+          { id: "ba_chi_rang_rieng", name: "Ba chỉ rang riềng", price: 130000, available: true },
+          { id: "suon_chao_moc_mat", name: "Sườn chao móc mật", price: 150000, available: true },
+          { id: "quai_lac_chao_moc_mat", name: "Quai lạc chao móc mật", price: 150000, available: true }
+        ]
+      },
+      {
+        id: "mon_lau", name: "Lẩu",
+        items: [
+          { id: "lau_thai_thap_cam", name: "Lẩu thái thập cẩm", price: 500000, available: true },
+          { id: "lau_ech", name: "Lẩu ếch", price: 400000, available: true },
+          { id: "lau_xuong_dau", name: "Lẩu xương đầu", price: 400000, available: true }
+        ]
+      },
+      {
+        id: "com_my", name: "Cơm mỳ",
+        items: [
+          { id: "com_rang_thap_cam", name: "Cơm rang thập cẩm", price: 60000, available: true },
+          { id: "com_rang_dua_bo", name: "Cơm rang dưa bò", price: 80000, available: true },
+          { id: "com_rang_hai_san", name: "Cơm rang hải sản", price: 100000, available: true },
+          { id: "mi_xao", name: "Mì xào", price: 60000, available: true },
+          { id: "canh_chua_ca_ria", name: "Canh chua cá rìa", price: 100000, available: true },
+          { id: "canh_trung", name: "Canh trứng", price: 60000, available: true }
+        ]
+      },
+      {
+        id: "do_uong", name: "Đồ uống",
+        items: [
+          { id: "bia_hoi", name: "Bia hơi", price: 8000, available: true },
+          { id: "bia_lon", name: "Bia lon", price: 13000, available: true },
+          { id: "bia_chai", name: "Bia chai", price: 14000, available: true },
+          { id: "nuoc_ngot", name: "Nước ngọt", price: 15000, available: true },
+          { id: "nuoc_loc", name: "Nước lọc", price: 10000, available: true },
+          { id: "ruou", name: "Rượu", price: 30000, available: true },
+          { id: "thuoc_la", name: "Thuốc lá", price: 20000, available: true }
+        ]
+      }
+    ];
+
+    const MON_RECIPES = {
+      "bia_hoi": { ing_id: "bia_hoi_raw", qty: 1 },
+      "bia_lon": { ing_id: "bia_lon_ready", qty: 1 },
+      "bia_chai": { ing_id: "bia_chai_ready", qty: 1 },
+      "ech_rang_muoi": { ing_id: "ech_tuoi", qty: 0.5 },
+      "ga_nuong_ca_con": { ing_id: "ga_ta", qty: 1 },
+      "dau_ran": { ing_id: "dau_phu", qty: 4 }
+    };
+
+    // --- KHAI BÁO BIẾN TOÀN CỤC Ở ĐẦU SCRIPT TRÁNH THỜI GIAN CHẾT (TEMPORAL DEAD ZONE) ---
+    let menuData = []; 
+    let tablesState = {}; 
+    let invoicesHistory = []; 
+    let selectedPosTable = null;
+    let kitchenViewMode = 'by-order'; 
+    let simulatorCart = {}; 
+    let temporaryModalCart = {};
+    let categoryChartInstance = null; 
+    let inventoryData = []; 
+    let lastTotalQtyMap = {}; 
+    let lastBeerQtyMap = {};
+    let isSoundEnabled = true; 
+    let activePosZone = 'all';
+    let isSyncing = false; 
+    let syncTimeoutTimer = null;
+    let flatMenuItemsCache = [];
+    let menuItemsMap = new Map();
+    let touchStartX = 0; 
+    let touchEndX = 0;
+    let quickBeerTimers = {};
+    let quickBeerPendingCounts = {};
+    let localTableActionTimers = {};
+
+    // --- KHO DỰ PHÒNG CHUẨN ---
+    const DEFAULT_INVENTORY = [
+      { id: "bia_hoi_raw", name: "Bia hơi nguyên liệu", stock: 500, unit: "Lít", minAlert: 50 },
+      { id: "bia_lon_ready", name: "Bia lon sẵn sàng", stock: 240, unit: "Lon", minAlert: 24 },
+      { id: "bia_chai_ready", name: "Bia chai sẵn sàng", stock: 180, unit: "Chai", minAlert: 24 },
+      { id: "ech_tuoi", name: "Ếch tươi nguyên con", stock: 15, unit: "Kg", minAlert: 5 },
+      { id: "ga_ta", name: "Gà ta thả vườn", stock: 10, unit: "Con", minAlert: 2 },
+      { id: "dau_phu", name: "Đậu phụ Mơ", stock: 80, unit: "Bìa", minAlert: 10 }
+    ];
+
+    // --- BỘ PHÁT ÂM THANH OFFLINE (WEB AUDIO SYNTHESIZER) ---
+    const SoundSystem = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playClick() {
+        if (!isSoundEnabled) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1200, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.05);
+        } catch (e) { console.warn(e); }
+      },
+      playPop() {
+        if (!isSoundEnabled) return;
+        try {
+          this.init();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.1);
+        } catch (e) { console.warn(e); }
+      },
+      playBeer() {
+        if (!isSoundEnabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          for (let i = 0; i < 3; i++) {
+            const time = now + i * 0.08;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.type = "sine";
+            const startFreq = 600 + i * 150;
+            osc.frequency.setValueAtTime(startFreq, time);
+            osc.frequency.exponentialRampToValueAtTime(startFreq + 300, time + 0.06);
+            gain.gain.setValueAtTime(0.05, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+            osc.start(time);
+            osc.stop(time + 0.07);
+          }
+        } catch (e) { console.warn(e); }
+      },
+      playPrint() {
+        if (!isSoundEnabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          for (let i = 0; i < 5; i++) {
+            const time = now + i * 0.12;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(180, time);
+            osc.frequency.setValueAtTime(280, time + 0.04);
+            gain.gain.setValueAtTime(0.06, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+            osc.start(time);
+            osc.stop(time + 0.1);
+          }
+        } catch (e) { console.warn(e); }
+      },
+      playSuccess() {
+        if (!isSoundEnabled) return;
+        try {
+          this.init();
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, i) => {
+            const time = now + i * 0.08;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, time);
+            gain.gain.setValueAtTime(0.08, time);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.3);
+            osc.start(time);
+            osc.stop(time + 0.35);
+          });
+        } catch (e) { console.warn(e); }
+      }
+    };
+
+    // --- HỆ THỐNG GIAO DIỆN SÁNG / TỐI ---
+    let activeTheme = localStorage.getItem("nhabi_theme") || "light";
+
+    function applyTheme(theme) {
+      const body = document.body;
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const themeBtnMobile = document.getElementById("theme-toggle-btn-mobile");
+      if (theme === "dark") {
+        body.classList.add("dark");
+        if (themeBtn) themeBtn.innerHTML = `<i data-lucide="moon" class="w-4.5 h-4.5 text-amber-500"></i>`;
+        if (themeBtnMobile) themeBtnMobile.innerHTML = `<i data-lucide="moon" class="w-4 h-4 text-amber-500"></i>`;
+      } else {
+        body.classList.remove("dark");
+        if (themeBtn) themeBtn.innerHTML = `<i data-lucide="sun" class="w-4.5 h-4.5 text-amber-500"></i>`;
+        if (themeBtnMobile) themeBtnMobile.innerHTML = `<i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>`;
+      }
+      localStorage.setItem("nhabi_theme", theme);
+      activeTheme = theme;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const nextTheme = activeTheme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      if (isSoundEnabled) {
+        SoundSystem.playClick();
+      }
+    }
+
+    function renderAllLocalUI() {
+      renderPosTableGrid();
+      renderMenuManagementTable();
+      renderSimulatorMenu();
+      updateDashboardData();
+      renderKitchenDashboard();
+      renderInventoryTable();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initDataStorage();
+      TABLE_NAMES.forEach(name => { 
+        if(!tablesState[name]) {
+          tablesState[name] = { name: name, status: 'empty', currentOrder: null }; 
+        }
+      });
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      startClock();
+      
+      // Áp dụng theme ban đầu
+      applyTheme(activeTheme);
+      
+      // Render giao diện local lập tức để tránh thời gian chờ Sheets
+      renderAllLocalUI();
+      loadNotificationsFromCache();
+
+      // Cài đặt ủy quyền click cho âm thanh tactile toàn hệ thống
+      document.body.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, .nav-btn, .zone-filter-btn, [onclick]');
+        if (btn) {
+          const onclickAttr = btn.getAttribute('onclick') || '';
+          if (onclickAttr.includes('handleQuickBeerTap')) {
+            SoundSystem.playBeer();
+          } else if (onclickAttr.includes('adjustModalItemQty') || onclickAttr.includes('adjustSimCartQty') || onclickAttr.includes('reduceItemQtyInOrder')) {
+            SoundSystem.playPop();
+          } else if (onclickAttr.includes('checkoutActiveTable') || onclickAttr.includes('confirmPaidAndCheckout')) {
+            SoundSystem.playSuccess();
+          } else if (onclickAttr.includes('printTemporaryBill')) {
+            SoundSystem.playPrint();
+          } else if (onclickAttr.includes('toggleTheme')) {
+            // Đã được xử lý riêng trong toggleTheme()
+          } else {
+            SoundSystem.playClick();
+          }
+        }
+      });
+
+      // Đồng bộ từ Sheets
+      fetchDataFromSheets(); 
+      setInterval(fetchDataFromSheets, 20000);
+      
+      // Lấy dữ liệu ngay khi bật lại màn hình
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+           fetchDataFromSheets();
+        }
+      });
+
+      // Tối ưu hóa chuyển trang cho Điện thoại (Chỉ mở Tab POS Bàn & Gọi món)
+      detectAndConfigMobileView();
+    });
+
+    function detectAndConfigMobileView() {
+      if (window.innerWidth <= 768) {
+        switchTab('pos');
+      }
+    }
+
+    function getTableZone(name) {
+      const clean = name.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      if (clean.includes("via he")) return "via_he";
+      if (clean.includes("trong nha")) return "trong_nha";
+      if (clean.includes("dao tien")) return "dao_tien";
+      if (clean.includes("san")) return "san";
+      if (clean.includes("loc vung") || clean.includes("loc vuc")) return "loc_vung";
+      return "khac";
+    }
+
+    function filterPosTables(zone) {
+      activePosZone = zone;
+      document.querySelectorAll(".zone-filter-btn").forEach(b => {
+        b.classList.remove("bg-amber-500", "text-slate-950", "shadow-md", "shadow-amber-500/10");
+        b.classList.add("text-slate-600", "hover:bg-slate-100", "hover:text-slate-900");
+      });
+      const activeBtn = document.getElementById(`zone-btn-${zone}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-slate-600", "hover:bg-slate-100", "hover:text-slate-900");
+        activeBtn.classList.add("bg-amber-500", "text-slate-950", "shadow-md", "shadow-amber-500/10");
+      }
+      renderPosTableGrid();
+    }
+
+    function updateSyncIndicator(status) {
+      const dot = document.getElementById("sync-dot");
+      const text = document.getElementById("sync-text");
+      const btn = document.getElementById("btn-sync-retry");
+      const container = document.getElementById("sync-status-indicator");
+
+      if (!dot || !text || !container) return;
+
+      if (status === 'syncing') {
+        dot.className = "w-2.5 h-2.5 bg-amber-500 rounded-full led-pulse shadow-[0_0_8px_rgba(245,158,11,0.6)]";
+        text.innerText = "Đang đồng bộ...";
+        text.className = "text-xs font-black text-amber-700 tracking-wide hidden sm:inline";
+        btn?.classList.add("hidden");
+        container.className = "flex items-center space-x-2 bg-amber-50 px-3.5 py-1.5 rounded-xl border border-amber-250";
+      } else if (status === 'success') {
+        dot.className = "w-2.5 h-2.5 bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.5)]";
+        text.innerText = "Đã đồng bộ";
+        text.className = "text-xs font-black text-emerald-800 tracking-wide hidden sm:inline";
+        btn?.classList.add("hidden");
+        container.className = "flex items-center space-x-2 bg-emerald-50 px-3.5 py-1.5 rounded-xl border border-emerald-200";
+      } else if (status === 'error') {
+        dot.className = "w-2.5 h-2.5 bg-rose-500 rounded-full led-pulse shadow-[0_0_8px_rgba(244,63,94,0.5)]";
+        text.innerText = "Lỗi kết nối";
+        text.className = "text-xs font-black text-rose-800 tracking-wide hidden sm:inline";
+        btn?.classList.remove("hidden");
+        container.className = "flex items-center space-x-2 bg-rose-50 px-3.5 py-1.5 rounded-xl border border-rose-250 cursor-pointer";
+      }
+    }
+
+    async function fetchDataFromSheets() {
+      if (isSyncing) return;
+      if (!WEB_APP_URL || WEB_APP_URL.includes("...")) return;
+      
+      updateSyncIndicator('syncing');
+      
+      try {
+        const urlChongCache = WEB_APP_URL + "?t=" + new Date().getTime();
+        const res = await fetch(urlChongCache, { cache: "no-store" });
+        const cloud = await res.json();
+        
+        if (cloud.inventory) {
+          inventoryData = cloud.inventory.map(row => ({ id: row[0], name: row[1], stock: Number(row[2]), unit: row[3], minAlert: Number(row[4]) }));
+          localStorage.setItem("bi_inventory_data", JSON.stringify(inventoryData));
+        }
+        
+        if (cloud.menuStatus) {
+          cloud.menuStatus.forEach(row => {
+            const item = menuItemsMap.get(row[0]);
+            if(item) item.available = (row[2] === true || row[2] === "true");
+          });
+        }
+
+        const currentLocalTables = JSON.parse(JSON.stringify(tablesState));
+
+        TABLE_NAMES.forEach(name => { tablesState[name] = { name, status: 'empty', currentOrder: null }; });
+        invoicesHistory = []; 
+        const activeOrdersMap = {};
+        
+        if (cloud.orders) {
+          cloud.orders.forEach(row => {
+            const isPaid = String(row[0]).indexOf("PAID_") === 0;
+            const orderId = isPaid ? String(row[0]).replace("PAID_", "") : row[0];
+            const orderObj = { order_id: orderId, table_name: row[1], note: row[2] || "", total_qty: Number(row[3]) || 0, total_price: Number(row[4]) || 0, created_at: row[5], items: [] };
+            if (isPaid) { invoicesHistory.push(orderObj); } else { activeOrdersMap[orderId] = orderObj; }
+          });
+        }
+
+        if (cloud.orderItems) {
+          cloud.orderItems.forEach(row => {
+            const orderId = row[0];
+            const itemObj = { item_id: row[1], item_name: row[2], qty: Number(row[3]) || 0, unit_price: Number(row[4]) || 0, line_total: Number(row[5]) || 0, status: row[6] || 'pending' };
+            
+            let targetOrder = activeOrdersMap[orderId] || invoicesHistory.find(h => h.order_id === orderId);
+            if (targetOrder) {
+               let existItem = targetOrder.items.find(i => i.item_id === itemObj.item_id && i.status === itemObj.status);
+               if (existItem) {
+                   existItem.qty += itemObj.qty;
+                   existItem.line_total += itemObj.line_total;
+               } else {
+                   targetOrder.items.push(itemObj);
+               }
+            }
+          });
+        }
+
+        Object.values(activeOrdersMap).forEach(ord => {
+            ord.items = ord.items.filter(item => item.qty > 0);
+            ord.total_qty = ord.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            ord.total_price = ord.items.reduce((sum, item) => sum + (Number(item.line_total) || 0), 0);
+        });
+        invoicesHistory.forEach(inv => {
+            if(inv.items && inv.items.length > 0) {
+                inv.items = inv.items.filter(item => item.qty > 0);
+                inv.total_qty = inv.items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                inv.total_price = inv.items.reduce((sum, item) => sum + (Number(item.line_total) || 0), 0);
+            }
+        });
+
+        const isFirstLoad = (Object.keys(lastTotalQtyMap).length === 0);
+
+        Object.values(activeOrdersMap).forEach(ord => {
+          let localTable = currentLocalTables[ord.table_name];
+
+          if (localTable && localTable.status === 'occupied' && localTable.currentOrder && localTable.currentOrder.order_id === ord.order_id) {
+              const timeSinceLastAction = Date.now() - (localTableActionTimers[ord.table_name] || 0);
+              if (timeSinceLastAction < 5000) { 
+                  ord = localTable.currentOrder; 
+              }
+          }
+
+          if (tablesState[ord.table_name]) { 
+            tablesState[ord.table_name].status = 'occupied'; 
+            tablesState[ord.table_name].currentOrder = ord; 
+
+            let currentTableQty = 0;
+            let currentBeerQty = 0;
+            
+            ord.items.forEach(item => {
+              currentTableQty += item.qty;
+              const idClean = String(item.item_id).toLowerCase();
+              if (idClean.includes('bia')) { currentBeerQty += item.qty; }
+            });
+            
+            const previousTableQty = lastTotalQtyMap[ord.table_name] || 0;
+            const previousBeerQty = lastBeerQtyMap[ord.table_name] || 0;
+
+            if (!isFirstLoad) {
+              const addedBeer = currentBeerQty - previousBeerQty;
+              const addedTotal = currentTableQty - previousTableQty;
+              if (addedBeer > 0 && ord !== localTable?.currentOrder) { triggerBeerAlert(ord.table_name, addedBeer); } 
+              else if (addedTotal > 0 && ord !== localTable?.currentOrder) { triggerNewOrderAlert(ord.table_name, previousTableQty > 0); }
+            }
+            lastTotalQtyMap[ord.table_name] = currentTableQty;
+            lastBeerQtyMap[ord.table_name] = currentBeerQty;
+          }
+        });
+
+        TABLE_NAMES.forEach(name => {
+            let localTable = currentLocalTables[name];
+            if (localTable && localTable.status === 'occupied' && tablesState[name].status === 'empty') {
+                let isJustPaid = invoicesHistory.some(inv => inv.order_id === localTable.currentOrder.order_id);
+                if (!isJustPaid) {
+                    tablesState[name] = localTable; 
+                    lastTotalQtyMap[name] = localTable.currentOrder.total_qty || 0;
+                }
+            } else if (!activeOrdersMap[name] && (!localTable || localTable.status === 'empty')) {
+                delete lastTotalQtyMap[name];
+                delete lastBeerQtyMap[name];
+            }
+        });
+
+        renderPosTableGrid();
+        renderMenuManagementTable();
+        renderSimulatorMenu();
+        updateDashboardData();
+        renderKitchenDashboard();
+        renderInventoryTable();
+        
+        updateSyncIndicator('success');
+      } catch (err) { 
+        console.error("Lỗi đồng bộ dữ liệu từ Sheets:", err); 
+        updateSyncIndicator('error');
+        // Render từ dữ liệu local khi gặp lỗi kết nối/CORS
+        renderAllLocalUI();
+        // Ghi log lỗi kết nối Sheets
+        addSystemNotification(`Đồng bộ Sheets gặp sự cố (mạng lỗi hoặc chặn CORS). Chế độ Offline hoạt động bình thường.`, 'warning');
+      }
+    }
+
+    async function sendDataToSheets(action, extraData) {
+      if (!WEB_APP_URL || WEB_APP_URL.includes("...")) return true;
+      
+      isSyncing = true; 
+      updateSyncIndicator('syncing');
+      
+      if (syncTimeoutTimer) clearTimeout(syncTimeoutTimer);
+
+      try {
+        const response = await fetch(WEB_APP_URL, { 
+          method: "POST", 
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+          body: JSON.stringify({ action: action, ...extraData }) 
+        });
+        
+        syncTimeoutTimer = setTimeout(() => {
+          isSyncing = false;
+          updateSyncIndicator('success');
+        }, 2000);
+
+        return response.ok;
+      } catch (err) { 
+        console.error("Lỗi gửi dữ liệu lên Sheets:", err); 
+        isSyncing = false; 
+        updateSyncIndicator('error');
+        return false; 
+      }
+    }
+
+    function trừKhoKhiGoiMon(itemsList) {
+      if (!itemsList || itemsList.length === 0) return;
+      itemsList.forEach(item => {
+        const recipe = MON_RECIPES[item.item_id];
+        if (recipe) {
+          const nguyênLiệuTrongKho = inventoryData.find(i => i.id === recipe.ing_id);
+          if (nguyênLiệuTrongKho) { nguyênLiệuTrongKho.stock = Math.max(0, nguyênLiệuTrongKho.stock - (recipe.qty * item.qty)); }
+        }
+      });
+      localStorage.setItem("bi_inventory_data", JSON.stringify(inventoryData));
+      renderInventoryTable();
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventory-table-rows"); if (!tbody) return;
+      if (!inventoryData || inventoryData.length === 0) { 
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs font-black uppercase">Đang tải dữ liệu kho...</td></tr>`; 
+        return; 
+      }
+      
+      let htmlBuffer = "";
+      for (let i = 0; i < inventoryData.length; i++) {
+        const ing = inventoryData[i];
+        const isLowStock = ing.stock <= ing.minAlert;
+        const statusBadge = isLowStock 
+          ? `<span class="bg-rose-50 text-rose-700 border border-rose-250 text-[10px] px-2.5 py-1 rounded-xl font-black uppercase tracking-wider led-pulse">⚠️ Cần nhập hàng</span>` 
+          : `<span class="bg-emerald-50 text-emerald-800 border border-emerald-250 text-[10px] px-2.5 py-1 rounded-xl font-black uppercase tracking-wider">An toàn</span>`;
+        
+        htmlBuffer += `
+        <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+          <td class="px-6 py-4.5 font-mono text-xs text-slate-500 font-bold">${ing.id}</td>
+          <td class="px-6 py-4.5 font-black text-slate-900 text-xs">${ing.name}</td>
+          <td class="px-6 py-4.5 text-center">
+            <span id="stock-display-${ing.id}" class="text-sm font-black ${isLowStock ? 'text-rose-650' : 'text-slate-800'}">${ing.stock}</span>
+          </td>
+          <td class="px-6 py-4.5 text-xs text-slate-500 font-extrabold">${ing.unit}</td>
+          <td class="px-6 py-4.5" id="stock-badge-${ing.id}">${statusBadge}</td>
+          <td class="px-6 py-4.5 text-right flex items-center justify-end space-x-1.5">
+            <button onclick="adjustInventoryStockDirectly('${ing.id}', -5)" class="w-8 h-8 bg-slate-100 text-slate-800 font-black rounded-lg text-xs hover:bg-slate-200 active:scale-90 transition">-5</button>
+            <input type="number" step="any" id="stock-input-${ing.id}" value="${ing.stock}" onchange="updateStockInline('${ing.id}', this.value)" class="w-20 text-center px-1.5 py-1.5 bg-white border border-slate-355 rounded-xl text-xs font-black text-slate-955 focus:outline-none">
+            <button onclick="adjustInventoryStockDirectly('${ing.id}', 5)" class="w-8 h-8 bg-slate-100 text-slate-800 font-black rounded-lg text-xs hover:bg-slate-200 active:scale-90 transition">+5</button>
+          </td>
+        </tr>`;
+      }
+      tbody.innerHTML = htmlBuffer;
+    }
+
+    async function adjustInventoryStockDirectly(ingId, delta) {
+      const match = inventoryData.find(i => i.id === ingId);
+      if (match) {
+        const newQty = Math.max(0, match.stock + delta);
+        const inputEl = document.getElementById(`stock-input-${ingId}`);
+        if (inputEl) inputEl.value = newQty;
+        await updateStockInline(ingId, newQty);
+      }
+    }
+
+    async function updateStockInline(ingId, rawValue) {
+      const newQty = parseFloat(rawValue); if (isNaN(newQty) || newQty < 0) return;
+      const match = inventoryData.find(i => i.id === ingId);
+      if (match) {
+        match.stock = newQty; 
+        const displayEl = document.getElementById(`stock-display-${ingId}`);
+        if(displayEl) {
+          displayEl.innerText = newQty;
+          const isLowStock = newQty <= match.minAlert;
+          displayEl.className = `text-sm font-black ${isLowStock ? 'text-rose-655' : 'text-slate-800'}`;
+          
+          document.getElementById(`stock-badge-${ingId}`).innerHTML = isLowStock 
+            ? `<span class="bg-rose-50 text-rose-700 border border-rose-250 text-[10px] px-2.5 py-1 rounded-xl font-black uppercase tracking-wider led-pulse">⚠️ Cần nhập hàng</span>` 
+            : `<span class="bg-emerald-50 text-emerald-800 border border-emerald-250 text-[10px] px-2.5 py-1 rounded-xl font-black uppercase tracking-wider">An toàn</span>`;
+        }
+      }
+      
+      const successToast = document.createElement("div"); 
+      successToast.className = "fixed bottom-5 left-5 bg-slate-900 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow-lg z-[130] animate-bounce";
+      successToast.innerText = `Cập nhật [${match?.name || ingId}] -> ${newQty} ${match?.unit || ''}`;
+      document.body.appendChild(successToast); setTimeout(() => successToast.remove(), 1500);
+
+      await sendDataToSheets("update_stock", { ing_id: ingId, new_qty: newQty });
+    }
+
+    function initDataStorage() {
+      if (!localStorage.getItem("bi_menu_data")) { localStorage.setItem("bi_menu_data", JSON.stringify(DEFAULT_MENU)); }
+      menuData = JSON.parse(localStorage.getItem("bi_menu_data"));
+      let cachedTables = null;
+      try {
+        cachedTables = JSON.parse(localStorage.getItem("bi_tables_state"));
+      } catch (e) {}
+      
+      const cachedNames = cachedTables ? Object.keys(cachedTables) : [];
+      const hasChanged = cachedNames.length !== TABLE_NAMES.length || TABLE_NAMES.some(name => !cachedNames.includes(name));
+      
+      if (!cachedTables || hasChanged) {
+        const initialTables = {}; 
+        TABLE_NAMES.forEach(name => { 
+          initialTables[name] = { name: name, status: 'empty', currentOrder: null }; 
+        });
+        localStorage.setItem("bi_tables_state", JSON.stringify(initialTables));
+        tablesState = initialTables;
+      } else {
+        tablesState = cachedTables;
+      }
+      if (!localStorage.getItem("bi_invoices_history")) { localStorage.setItem("bi_invoices_history", JSON.stringify([])); }
+      invoicesHistory = JSON.parse(localStorage.getItem("bi_invoices_history"));
+      
+      // Nạp dữ liệu kho dự phòng
+      if (!localStorage.getItem("bi_inventory_data")) { localStorage.setItem("bi_inventory_data", JSON.stringify(DEFAULT_INVENTORY)); }
+      inventoryData = JSON.parse(localStorage.getItem("bi_inventory_data"));
+      
+      rebuildMenuItemsCache();
+    }
+
+    function rebuildMenuItemsCache() {
+      flatMenuItemsCache = [];
+      menuItemsMap.clear();
+      menuData.forEach(cat => { 
+        cat.items.forEach(item => { 
+          const flatObj = { ...item, categoryId: cat.id, categoryName: cat.name };
+          flatMenuItemsCache.push(flatObj); 
+          menuItemsMap.set(item.id, item);
+        }); 
+      });
+    }
+
+    function syncState(key) {
+      if(key === 'menu') { localStorage.setItem("bi_menu_data", JSON.stringify(menuData)); rebuildMenuItemsCache(); }
+      if(key === 'tables') localStorage.setItem("bi_tables_state", JSON.stringify(tablesState));
+      if(key === 'invoices') localStorage.setItem("bi_invoices_history", JSON.stringify(invoicesHistory));
+    }
+
+    function resetDataSystem() { if(confirm("Bạn có chắc chắn muốn cài lại dữ liệu không?")) { localStorage.clear(); location.reload(); } }
+    const formatVND = (num) => new Intl.NumberFormat("vi-VN").format(num) + "đ";
+    function generateId(prefix = 'OD') { return prefix + Date.now().toString().slice(-6) + Math.floor(Math.random() * 100); }
+    function getFlatMenuItems() { return flatMenuItemsCache; }
+
+    function startClock() { 
+      const run = () => { 
+        const clockEl = document.getElementById("clock");
+        if (clockEl) {
+          clockEl.innerText = new Date().toLocaleTimeString("vi-VN") + " - " + new Date().toLocaleDateString("vi-VN"); 
+        }
+      }; 
+      run(); 
+      setInterval(run, 1000); 
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.remove("bg-amber-500/10", "text-amber-800", "border-amber-500", "font-black");
+        b.classList.add("text-slate-655", "hover:bg-slate-50", "hover:text-slate-900", "border-transparent");
+      });
+      
+      const targetSec = document.getElementById(`view-${tabId}`);
+      if (targetSec) targetSec.classList.remove("hidden");
+      
+      const activeBtn = document.getElementById(`btn-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-slate-655", "hover:bg-slate-50", "hover:text-slate-900", "border-transparent");
+        activeBtn.classList.add("bg-amber-500/10", "text-amber-800", "border-amber-500", "font-black");
+      }
+
+      const hTitle = document.getElementById("header-title");
+      if (hTitle) {
+        if(tabId === 'dashboard') { hTitle.innerText = "Bảng Điều Khiển"; updateDashboardData(); }
+        if(tabId === 'pos') { hTitle.innerText = "Sơ Đồ Bàn & Gọi Món"; renderPosTableGrid(); }
+        if(tabId === 'kitchen') { hTitle.innerText = "Điều Phối Nhà Bếp"; renderKitchenDashboard(); }
+        if(tabId === 'bar') { hTitle.innerText = "Điều Phối Quầy Bar"; renderBarDashboard(); }
+        if(tabId === 'menu-mgr') { hTitle.innerText = "Quản Lý Thực Đơn"; renderMenuManagementTable(); }
+        if(tabId === 'inventory-mgr') { hTitle.innerText = "Quản Lý Kho"; renderInventoryTable(); }
+        if(tabId === 'simulator') { hTitle.innerText = "Giả Lập Quét Mã QR"; renderSimulatorMenu(); }
+      }
+    }
+
+    function updateDashboardData() {
+      const activeTables = Object.values(tablesState).filter(t => t.status === 'occupied').length;
+      const activeEl = document.getElementById('stat-active-tables'); 
+      if (activeEl) activeEl.innerText = `${activeTables}/${TABLE_NAMES.length}`;
+
+      let pendingKitchen = 0;
+      let pendingBar = 0;
+      Object.values(tablesState).forEach(t => { 
+        if(t.currentOrder && t.currentOrder.items) { 
+          t.currentOrder.items.forEach(i => { 
+            if(i.status === 'pending' || i.status === 'cooking') {
+              const isDrink = flatMenuItemsCache.find(f => f.id === i.item_id)?.categoryId === 'do_uong';
+              if (isDrink) {
+                pendingBar += i.qty;
+              } else {
+                pendingKitchen += i.qty;
+              }
+            }
+          }); 
+        } 
+      });
+      document.getElementById("stat-pending-cooking").innerText = pendingKitchen + pendingBar;
+      
+      const kBadge = document.getElementById("kitchen-badge");
+      if (kBadge) {
+        kBadge.innerText = pendingKitchen;
+        kBadge.classList.toggle("hidden", pendingKitchen === 0);
+      }
+      
+      const bBadge = document.getElementById("bar-badge");
+      if (bBadge) {
+        bBadge.innerText = pendingBar;
+        bBadge.classList.toggle("hidden", pendingBar === 0);
+      }
+
+
+      let totalRevenue = 0;
+      if (invoicesHistory && invoicesHistory.length > 0) {
+        invoicesHistory.forEach(inv => {
+          let rawPrice = inv.total_price || inv.totalPrice || inv.total || 0;
+          let safePrice = parseInt(String(rawPrice).replace(/[^0-9]/g, ""), 10);
+          if (isNaN(safePrice) || safePrice === 0) {
+            if (inv.items && inv.items.length > 0) {
+              safePrice = inv.items.reduce((sum, item) => {
+                let p = parseInt(String(item.unit_price || item.price || 0).replace(/[^0-9]/g, ""), 10) || 0;
+                let q = parseInt(String(item.qty || item.quantity || 0).replace(/[^0-9]/g, ""), 10) || 0;
+                return sum + (p * q);
+              }, 0);
+            } else { safePrice = 0; }
+          }
+          totalRevenue += safePrice;
+        });
+      }
+
+      const revEl = document.getElementById('stat-revenue'); 
+      if (revEl) revEl.innerText = totalRevenue.toLocaleString('vi-VN') + 'đ';
+      document.getElementById("stat-orders").innerText = invoicesHistory.length;
+      
+      if (typeof Chart !== 'undefined') {
+        renderCategoryAnalyticsChart(); 
+      }
+      renderTopSellingItems(); 
+      renderRecentInvoicesTable();
+    }
+
+    function renderCategoryAnalyticsChart() {
+      const ctx = document.getElementById('categoryChart'); if (!ctx) return;
+      const revenueMap = { khai_vi: 0, nuong: 0, mon_xao: 0, mon_chien: 0, font: 0, mon_lau: 0, com_my: 0, do_uong: 0 };
+      const nameMap = { khai_vi: "Khai vị", nuong: "Nướng", mon_xao: "Xào", mon_chien: "Chiên", mon_lau: "Lẩu", com_my: "Cơm mỳ", do_uong: "Đồ uống" };
+      
+      invoicesHistory.forEach(inv => { 
+        if(inv.items) {
+          inv.items.forEach(item => { 
+            const catId = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId;
+            if (catId && revenueMap[catId] !== undefined) {
+              revenueMap[catId] += (Number(item.line_total) || 0); 
+            }
+          }); 
+        }
+      });
+      
+      if(categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(ctx, { 
+        type: 'bar', 
+        data: { 
+          labels: Object.keys(revenueMap).map(k => nameMap[k]), 
+          datasets: [{ 
+            label: 'Doanh thu (VND)', 
+            data: Object.values(revenueMap), 
+            backgroundColor: '#d97706', 
+            borderColor: '#b45309', 
+            borderWidth: 1.5, 
+            borderRadius: 8 
+          }] 
+        }, 
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false, 
+          plugins: { legend: { display: false } }, 
+          scales: { 
+            y: { 
+              beginAtZero: true, 
+              grid: { color: '#e2e8f0' },
+              ticks: { color: '#475569', font: { family: 'Outfit', weight: 'bold' } }
+            }, 
+            x: { 
+              grid: { display: false },
+              ticks: { color: '#475569', font: { family: 'Outfit', weight: 'bold' } }
+            } 
+          } 
+        } 
+      });
+    }
+
+    function renderTopSellingItems() {
+      const container = document.getElementById("top-items-list"); const soldMap = {};
+      invoicesHistory.forEach(inv => { if(inv.items) { inv.items.forEach(i => { soldMap[i.item_name] = (soldMap[i.item_name] || 0) + i.qty; }); } });
+      const sorted = Object.entries(soldMap).sort((a,b) => b[1] - a[1]).slice(0, 5); 
+      if(sorted.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-450 text-center py-8">Chưa có dữ liệu</p>`;
+        return;
+      }
+      container.innerHTML = sorted.map(([name, qty], index) => `
+        <div class="flex items-center justify-between p-3.5 bg-white border border-slate-200 rounded-2xl shadow-premium hover:border-slate-350 transition-all duration-200">
+          <div class="flex items-center space-x-2.5">
+            <span class="w-6.5 h-6.5 flex items-center justify-center text-xs font-black ${index===0?'bg-amber-500 text-slate-950': 'bg-slate-100 text-slate-600'} rounded-full">${index+1}</span>
+            <span class="text-xs font-extrabold text-slate-800">${name}</span>
+          </div>
+          <span class="text-[10px] font-black text-amber-850 bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-250">Đã bán: ${qty}</span>
+        </div>`).join("");
+    }
+
+    function renderRecentInvoicesTable() {
+      const tbody = document.getElementById("recent-invoice-table"); if(invoicesHistory.length === 0) return;
+      let htmlBuffer = "";
+      const reversedSlice = [...invoicesHistory].reverse().slice(0, 10);
+      
+      for (let i = 0; i < reversedSlice.length; i++) {
+        const inv = reversedSlice[i];
+        htmlBuffer += `
+        <tr onclick="viewDetailInvoice('${inv.order_id}')" class="hover:bg-slate-50 cursor-pointer border-b border-slate-100 transition group text-slate-800 text-xs">
+          <td class="px-6 py-4 font-mono text-xs font-black group-hover:text-amber-600 flex items-center gap-1.5"><i data-lucide="search" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 text-amber-600 transition"></i>#${inv.order_id}</td>
+          <td class="px-6 py-4"><span class="px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[10px] font-black text-slate-700 capitalize">${inv.table_name}</span></td>
+          <td class="px-6 py-4 text-xs font-semibold text-slate-500">${inv.created_at ? new Date(inv.created_at).toLocaleTimeString('vi-VN') : 'Vừa xong'}</td>
+          <td class="px-6 py-4 font-extrabold text-center text-slate-700">${inv.total_qty} món</td>
+          <td class="px-6 py-4 text-right font-black text-emerald-600">${formatVND(inv.total_price)}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = htmlBuffer;
+      if (typeof lucide !== 'undefined') lucide.createIcons(); 
+    }
+
+    function renderPosTableGrid() {
+      const container = document.getElementById("pos-table-grid"); if (!container) return;
+      let htmlBuffer = "";
+      const tablesArr = Object.values(tablesState);
+      
+      for (let i = 0; i < tablesArr.length; i++) {
+        const t = tablesArr[i];
+        
+        if (activePosZone !== 'all' && getTableZone(t.name) !== activePosZone) continue;
+
+        let statusClasses = "bg-white border-slate-200 text-slate-800 hover:border-slate-355 hover:bg-slate-50/50 shadow-premium hover:shadow-premium-hover"; 
+        let textStatus = "Bàn trống"; 
+        let itemsCount = "";
+        let ledLight = `<span class="w-3 h-3 rounded-full bg-slate-300"></span>`;
+        
+        if(t.status === 'occupied' && t.currentOrder) { 
+          statusClasses = "bg-amber-500/10 border-amber-400 text-slate-900 glow-amber-light"; 
+          textStatus = "Đang ăn uống"; 
+          
+          let sumQty = 0;
+          if(t.currentOrder.items) {
+            for(let j=0; j<t.currentOrder.items.length; j++) { sumQty += t.currentOrder.items[j].qty; }
+          }
+          itemsCount = `<span class="bg-amber-500/20 border border-amber-400 text-amber-850 px-2.5 py-0.5 rounded-lg text-[10px] font-black">${sumQty} món</span>`; 
+          
+          let hasPending = t.currentOrder.items && t.currentOrder.items.some(i => i.status === 'pending');
+          if (hasPending) {
+            ledLight = `<span class="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)] led-pulse"></span>`;
+          } else {
+            ledLight = `<span class="w-3.5 h-3.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></span>`;
+          }
+        }
+        
+        if(selectedPosTable === t.name) { 
+          statusClasses = "bg-emerald-50 border-emerald-450 text-emerald-955 glow-emerald-light ring-2 ring-emerald-500/20"; 
+          ledLight = `<span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] led-pulse"></span>`;
+        }
+        
+        // HOÀN TOÀN BỎ HIỂN THỊ SỐ TIỀN TẠI ĐÂY THEO YÊU CẦU CỦA USER
+        htmlBuffer += `
+        <div onclick="selectPosTable('${t.name}')" class="p-4 rounded-2xl border-2 cursor-pointer transition-all-200 flex flex-col justify-between h-28 ${statusClasses}">
+          <div class="flex justify-between items-start">
+            <span class="font-extrabold text-[15px] tracking-tight capitalize text-slate-900">${t.name}</span>
+            ${itemsCount || ledLight}
+          </div>
+          <div class="flex justify-between items-end mt-2">
+            <div class="text-[9px] opacity-80 uppercase font-black tracking-widest text-slate-500">${textStatus}</div>
+          </div>
+        </div>`;
+      }
+      container.innerHTML = htmlBuffer || `<p class="col-span-4 text-center py-12 text-slate-400 text-xs font-black uppercase tracking-wider">Không tìm thấy bàn nào.</p>`;
+      
+      updatePosBillPanel();
+    }
+
+    function selectPosTable(tableName) { 
+      selectedPosTable = tableName; 
+      document.getElementById("selected-table-badge").innerText = `Bàn đang chọn: [${tableName.toUpperCase()}]`; 
+      
+      if (window.innerWidth <= 768) {
+        document.getElementById("mobile-drawer-backdrop").classList.remove("hidden");
+      }
+
+      renderPosTableGrid(); 
+    }
+
+    async function reduceItemQtyInOrder(itemId, itemName, unitPrice, status) {
+      if (!selectedPosTable) return;
+      const table = tablesState[selectedPosTable];
+      if (!table || table.status === 'empty' || !table.currentOrder) return;
+      
+      const order = table.currentOrder;
+      const matchIndex = order.items.findIndex(i => i.item_id === itemId && i.status === status);
+      if (matchIndex === -1) return;
+      const item = order.items[matchIndex];
+      
+      if (item.qty <= 1) {
+        order.items.splice(matchIndex, 1); 
+      } else {
+        item.qty -= 1;
+        item.line_total -= unitPrice;
+      }
+      
+      order.total_qty = Math.max(0, order.total_qty - 1);
+      order.total_price = Math.max(0, order.total_price - unitPrice);
+      
+      const recipe = MON_RECIPES[itemId];
+      if (recipe) {
+        const nguyenLieu = inventoryData.find(i => i.id === recipe.ing_id);
+        if (nguyenLieu) nguyenLieu.stock += recipe.qty;
+      }
+      
+      syncState('tables');
+      localStorage.setItem("bi_inventory_data", JSON.stringify(inventoryData));
+      updatePosBillPanel();
+      renderInventoryTable();
+      
+      const toast = document.createElement("div"); 
+      toast.className = "fixed top-5 left-1/2 -translate-x-1/2 bg-rose-600 text-white text-xs font-black px-4 py-2 rounded-full shadow-lg z-[110]";
+      toast.innerText = `Đã hủy -1 ${itemName} (Bàn ${selectedPosTable.toUpperCase()})`; 
+      document.body.appendChild(toast); setTimeout(() => toast.remove(), 1200);
+
+      isSyncing = true;
+      localTableActionTimers[selectedPosTable] = Date.now();
+      const payloadToSync = { 
+        ...order, 
+        total_qty: -1, 
+        total_price: -unitPrice, 
+        items: [{ 
+          item_id: itemId, item_name: itemName, 
+          qty: -1, 
+          unit_price: unitPrice, line_total: -unitPrice, 
+          status: status 
+        }] 
+      };
+      await sendDataToSheets("save_order", { data: payloadToSync });
+    }
+
+    function updatePosBillPanel() {
+      const billContainer = document.getElementById("bill-items-container"); if(!billContainer) return;
+      const triggerBtn = document.getElementById("btn-trigger-add-dish"); 
+      const printBtn = document.getElementById("btn-print-bill"); 
+      const checkoutBtn = document.getElementById("btn-checkout-bill");
+      const billWrapper = document.getElementById("mobile-swipe-panel");
+
+      const mergeBtn = document.getElementById("btn-trigger-merge-table");
+
+      if(!selectedPosTable) {
+        if(triggerBtn) triggerBtn.disabled = true; 
+        if(mergeBtn) mergeBtn.disabled = true; 
+        if(printBtn) printBtn.disabled = true; 
+        if(checkoutBtn) checkoutBtn.disabled = true; 
+        if(billWrapper) billWrapper.classList.remove("show-mobile-fullscreen"); 
+        return; 
+      }
+      
+      if(billWrapper) billWrapper.classList.add("show-mobile-fullscreen");
+      
+      const table = tablesState[selectedPosTable]; 
+      document.getElementById("bill-table-heading").innerHTML = `<span>Bàn: <span class="capitalize text-amber-600 font-black">${table.name}</span></span>`;
+      if(triggerBtn) triggerBtn.disabled = false;
+
+      if(table.status === 'empty' || !table.currentOrder) {
+        document.getElementById("bill-order-id").innerText = "BÀN ĐANG TRỐNG"; 
+        document.getElementById("bill-summary-qty").innerText = "0"; 
+        document.getElementById("bill-summary-total").innerText = "0đ"; 
+        if(printBtn) printBtn.disabled = true; 
+        if(checkoutBtn) checkoutBtn.disabled = true;
+        billContainer.innerHTML = `
+          <div class="text-center py-16 text-slate-400 flex flex-col items-center justify-center space-y-3">
+            <i data-lucide="utensils" class="w-10 h-10 text-slate-300"></i>
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Bàn này chưa gọi món.</p>
+            <button onclick="openAddItemsModal()" class="bg-amber-500 text-slate-950 font-black text-xs px-5 py-3 rounded-xl shadow-md active:scale-95 transition">GỌI MÓN NGAY</button>
+          </div>`;
+        if (typeof lucide !== 'undefined') lucide.createIcons(); 
+        return;
+      }
+      
+      const order = table.currentOrder; 
+      document.getElementById("bill-order-id").innerHTML = `<span>Mã đơn: #${order.order_id}</span>`; 
+      document.getElementById("bill-summary-qty").innerText = order.total_qty; 
+      document.getElementById("bill-summary-total").innerText = formatVND(order.total_price); 
+      if(printBtn) printBtn.disabled = false; 
+      if(checkoutBtn) checkoutBtn.disabled = false;
+      
+      let htmlBuffer = "";
+      if(order.items) {
+        for (let i = 0; i < order.items.length; i++) {
+          const item = order.items[i];
+          let badge = item.status === 'pending' ? 'Chờ làm' : (item.status === 'cooking' ? 'Đang làm' : (item.status === 'done' ? 'Đã xong' : 'Đã phục vụ'));
+          let badgeColor = item.status === 'pending' ? 'bg-rose-50 text-rose-700 border-rose-200' : (item.status === 'cooking' ? 'bg-amber-50 text-amber-700 border-amber-200' : (item.status === 'done' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'));
+          
+          let noteBtn = `<button onclick="addItemNotePrompt('${item.item_id}', '${item.status}')" class="w-8.5 h-8.5 ml-1.5 bg-slate-100 hover:bg-slate-200 active:scale-90 text-slate-600 border border-slate-200 rounded-xl flex items-center justify-center transition flex-shrink-0 select-none" title="Ghi chú món">💬</button>`;
+          let actionBtn = `<button onclick="reduceItemQtyInOrder('${item.item_id}', '${item.item_name}', ${item.unit_price}, '${item.status}')" class="w-8.5 h-8.5 ml-1.5 bg-rose-50 hover:bg-rose-100 active:scale-90 text-rose-750 border border-rose-200 font-black rounded-xl flex items-center justify-center transition flex-shrink-0 select-none" title="Hủy 1 món">-</button>`;
+
+          htmlBuffer += `
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex justify-between items-center shadow-xs text-slate-900">
+            <div class="space-y-0.5 flex-1 pr-2">
+              <div class="font-extrabold text-xs text-slate-800 leading-tight">${item.item_name}</div>
+              <div class="text-[10.5px] text-slate-505 font-bold">${formatVND(item.unit_price)} &times; <strong class="text-slate-900">${item.qty}</strong></div>
+            </div>
+            <div class="flex items-center">
+              <div class="flex flex-col items-end space-y-1">
+                <span class="font-black text-xs text-slate-900">${formatVND(item.line_total)}</span>
+                <span class="${badgeColor} border text-[9px] px-2 py-0.5 rounded-lg leading-none uppercase font-black tracking-wider">${badge}</span>
+              </div>
+              ${noteBtn}
+              ${actionBtn}
+            </div>
+          </div>`;
+        }
+      }
+      billContainer.innerHTML = htmlBuffer;
+    }
+
+    function closeMobileBillFullscreen() { 
+      selectedPosTable = null; 
+      document.getElementById("mobile-drawer-backdrop").classList.add("hidden");
+      renderPosTableGrid(); 
+    }
+    
+    function openAddItemsModal() {
+      if(!selectedPosTable) return;
+      temporaryModalCart = {}; 
+      rebuildMenuItemsCache(); 
+      
+      document.getElementById("modal-table-title").innerText = `Bàn "${selectedPosTable.toUpperCase()}"`; 
+      document.getElementById("modal-search-input").value = ""; 
+      
+      const billWrapper = document.getElementById("mobile-swipe-panel");
+      if(billWrapper && window.innerWidth <= 768) {
+        billWrapper.classList.remove("show-mobile-fullscreen");
+      }
+      
+      document.getElementById("add-dish-modal").classList.remove("hidden"); 
+      renderModalItems();
+    }
+
+    function closeAddItemsModal() { 
+      temporaryModalCart = {}; 
+      document.getElementById("add-dish-modal").classList.add("hidden"); 
+      
+      if (window.innerWidth <= 768) {
+        const billWrapper = document.getElementById("mobile-swipe-panel");
+        if(billWrapper) billWrapper.classList.add("show-mobile-fullscreen");
+      }
+      
+      renderPosTableGrid(); 
+    }
+
+    function adjustModalItemQty(itemId, delta, limitMax = 99) {
+      const currentQty = temporaryModalCart[itemId] || 0; 
+      const nextQty = currentQty + delta; 
+      
+      if (nextQty > limitMax) return;
+
+      if (nextQty <= 0) { 
+        delete temporaryModalCart[itemId]; 
+      } else { 
+        temporaryModalCart[itemId] = nextQty; 
+      }
+      
+      const qtyLabel = document.getElementById(`modal-item-qty-${itemId}`);
+      if (qtyLabel) {
+        qtyLabel.innerText = temporaryModalCart[itemId] || 0;
+      }
+    }
+
+    function renderModalItems() {
+      const container = document.getElementById("modal-items-list"); 
+      if(!container) return;
+      
+      const searchKey = document.getElementById("modal-search-input").value.trim().toLowerCase();
+      let htmlBuffer = "";
+      
+      for (let i = 0; i < flatMenuItemsCache.length; i++) {
+        const item = flatMenuItemsCache[i];
+        if (searchKey && !item.name.toLowerCase().includes(searchKey)) continue;
+        
+        const recipe = MON_RECIPES[item.id];
+        let inventoryStatusHtml = "";
+        let isOutOfStock = !item.available;
+        let maxAvailable = 99;
+
+        if (recipe && inventoryData && inventoryData.length > 0) {
+          const nguyenLieu = inventoryData.find(ing => ing.id === recipe.ing_id);
+          if (nguyenLieu) {
+            maxAvailable = Math.floor(nguyenLieu.stock / recipe.qty);
+            if (maxAvailable <= 0) {
+              isOutOfStock = true;
+              inventoryStatusHtml = `<span class="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-black uppercase tracking-wider">Hết nguyên liệu</span>`;
+            } else if (nguyenLieu.stock <= nguyenLieu.minAlert || maxAvailable <= 3) {
+              inventoryStatusHtml = `<span class="text-[9px] bg-amber-50 text-amber-700 border border-amber-250 px-2 py-0.5 rounded-lg font-black uppercase tracking-wider">Sắp hết (Còn ${maxAvailable})</span>`;
+            }
+          }
+        }
+
+        const qty = temporaryModalCart[item.id] || 0;
+        
+        let cardClasses = "bg-white border-slate-200 hover:border-slate-355 shadow-premium";
+        let activeLabelClass = "text-slate-850";
+        if (isOutOfStock) {
+          cardClasses = "opacity-30 pointer-events-none bg-slate-100 border-slate-200";
+        } else if (qty > 0) {
+          cardClasses = "bg-amber-500/5 border-amber-400/80 glow-amber-light shadow-premium ring-1 ring-amber-400/20";
+          activeLabelClass = "text-amber-850 font-black";
+        }
+
+        const showPriceEdit = !item.isCustom;
+        const priceEditHtml = showPriceEdit 
+          ? `<button type="button" onclick="overrideItemPriceInline('${item.id}')" class="p-1 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-amber-600 transition flex items-center justify-center inline-flex select-none" title="Sửa đơn giá món">✏️</button>` 
+          : '';
+
+        htmlBuffer += `
+          <div class="p-3.5 rounded-2xl border-2 flex justify-between items-center transition-all-200 ${cardClasses}">
+            <div class="space-y-0.5 pr-2">
+              <div class="font-extrabold text-[13px] text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <span>${item.name}</span>
+                ${isOutOfStock && !item.available ? '<span class="text-[9px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg font-black tracking-wider uppercase">Hết món</span>' : ''}
+                ${inventoryStatusHtml}
+              </div>
+              <div class="text-xs font-black text-amber-650 flex items-center gap-1.5">
+                <span>${formatVND(item.price)}</span>
+                ${priceEditHtml}
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button type="button" onclick="adjustModalItemQty('${item.id}', -1)" class="w-9 h-9 bg-slate-100 hover:bg-slate-200 font-black rounded-xl text-xs flex items-center justify-center select-none text-slate-800 transition shadow-sm active:scale-90">-</button>
+              <span id="modal-item-qty-${item.id}" class="text-xs w-5 text-center select-none ${activeLabelClass}">${qty}</span>
+              <button type="button" onclick="adjustModalItemQty('${item.id}', 1, ${maxAvailable})" class="w-9 h-9 bg-amber-500 text-slate-950 font-black rounded-xl text-xs flex items-center justify-center select-none hover:bg-amber-400 transition shadow active:scale-90">+</button>
+            </div>
+          </div>`;
+      }
+      container.innerHTML = htmlBuffer || `<p class="col-span-2 text-center text-xs text-slate-500 py-10 font-bold uppercase tracking-wider">Không tìm thấy món ăn phù hợp.</p>`;
+    }
+
+    async function saveModalAddedItems() {
+      const table = tablesState[selectedPosTable]; 
+      const cartEntries = Object.entries(temporaryModalCart);
+      if(cartEntries.length === 0) { closeAddItemsModal(); return; }
+
+      isSyncing = true;
+      let currentItems = (table.currentOrder && table.currentOrder.items) ? [...table.currentOrder.items] : [];
+      let newlyAddedItemsForInventory = [];
+      let newItemsForSheet = []; 
+
+      for(let i = 0; i < cartEntries.length; i++) {
+        const [itemId, qty] = cartEntries[i];
+        const dish = menuItemsMap.get(itemId);
+        
+        if(dish && qty > 0) {
+          newlyAddedItemsForInventory.push({ item_id: itemId, qty: qty });
+          
+          newItemsForSheet.push({
+             item_id: itemId, 
+             item_name: dish.name, 
+             qty: qty, 
+             unit_price: dish.price, 
+             line_total: qty * dish.price, 
+             status: 'pending'
+          });
+
+          const matchOldIndex = currentItems.findIndex(x => x.item_id === itemId && x.status === 'pending');
+          
+          if(matchOldIndex !== -1) {
+            currentItems[matchOldIndex].qty += qty;
+            currentItems[matchOldIndex].line_total = currentItems[matchOldIndex].qty * dish.price;
+          } else {
+            currentItems.push({ 
+              item_id: itemId, 
+              item_name: dish.name, 
+              qty: qty, 
+              unit_price: dish.price, 
+              line_total: qty * dish.price, 
+              status: 'pending' 
+            });
+          }
+        }
+      }
+      
+      let finalTotalQty = currentItems.reduce((sum, item) => sum + Number(item.qty), 0);
+      let finalTotalPrice = currentItems.reduce((sum, item) => sum + Number(item.line_total), 0);
+
+      let deltaQty = newItemsForSheet.reduce((sum, item) => sum + Number(item.qty), 0);
+      let deltaPrice = newItemsForSheet.reduce((sum, item) => sum + Number(item.line_total), 0);
+
+      table.status = 'occupied';
+      table.currentOrder = { 
+        order_id: table.currentOrder ? table.currentOrder.order_id : generateId(), 
+        table_name: selectedPosTable, 
+        note: table.currentOrder ? table.currentOrder.note : "", 
+        total_qty: finalTotalQty, 
+        total_price: finalTotalPrice, 
+        created_at: table.currentOrder ? table.currentOrder.created_at : new Date().toISOString(), 
+        items: currentItems 
+      };
+      
+      syncState('tables'); 
+      trừKhoKhiGoiMon(newlyAddedItemsForInventory); 
+      
+      temporaryModalCart = {}; 
+      
+      document.getElementById("add-dish-modal").classList.add("hidden");
+      
+      if (window.innerWidth <= 768) {
+        const billWrapper = document.getElementById("mobile-swipe-panel");
+        if(billWrapper) billWrapper.classList.add("show-mobile-fullscreen");
+      }
+
+      renderPosTableGrid();
+
+      const payloadToSync = {
+         ...table.currentOrder,
+         total_qty: deltaQty,
+         total_price: deltaPrice,
+         items: newItemsForSheet
+      };
+      await sendDataToSheets("save_order", { data: payloadToSync }); 
+    }
+
+    async function checkoutActiveTable() {
+      if(!selectedPosTable || !tablesState[selectedPosTable].currentOrder) return;
+      const table = tablesState[selectedPosTable]; const order = table.currentOrder;
+      const normalizedTableName = table.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase().replace(/\s+/g, '_');
+      const description = `BAN_${normalizedTableName}_${order.order_id}`;
+      const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.BANK_ID}-${BANK_CONFIG.ACCOUNT_NO}-qr_only.png?amount=${order.total_price}&addInfo=${encodeURIComponent(description)}&accountName=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)}`;
+
+      const qrModal = document.createElement("div"); 
+      qrModal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[120] p-4 animate-fadeIn"; 
+      qrModal.id = "vietqr-payment-modal";
+      
+      qrModal.innerHTML = `
+        <div class="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full text-center space-y-4">
+          <div class="flex justify-between items-center border-b border-slate-150 pb-2.5">
+            <h3 class="font-black text-slate-900 text-base">Thanh Toán VietQR</h3>
+            <button onclick="document.getElementById('vietqr-payment-modal').remove()" class="text-slate-450 hover:text-slate-900 text-xl font-bold transition">&times;</button>
+          </div>
+          <div class="p-2 bg-slate-50 border border-slate-200 rounded-xl font-black text-xs text-slate-700 capitalize">
+            Bàn: <strong class="text-slate-900">${table.name}</strong> | Tổng tiền: <strong class="text-amber-600 text-sm">${formatVND(order.total_price)}</strong>
+          </div>
+          <div class="bg-white p-3 border-2 border-dashed border-slate-200 rounded-2xl flex justify-center shadow-inner">
+            <img src="${qrUrl}" class="w-56 h-56 object-contain">
+          </div>
+          <div class="grid grid-cols-2 gap-3.5 pt-1">
+            <button onclick="document.getElementById('vietqr-payment-modal').remove()" class="py-3 border border-slate-200 rounded-xl text-slate-655 font-black text-xs bg-slate-50 hover:bg-slate-100 transition active:scale-95">Hủy</button>
+            <button onclick="confirmPaidAndCheckout('${order.order_id}')" class="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-lg transition active:scale-95">Đã nhận đủ tiền</button>
+          </div>
+        </div>`;
+      document.body.appendChild(qrModal);
+    }
+
+    async function confirmPaidAndCheckout(orderId) {
+      const table = tablesState[selectedPosTable]; if(!table || !table.currentOrder || table.currentOrder.order_id !== orderId) return;
+      
+      const oldTableName = table.name;
+      const oldTotalPrice = table.currentOrder.total_price;
+      invoicesHistory.push({ ...table.currentOrder, completed_at: new Date().toISOString() }); syncState('invoices');
+      table.status = 'empty'; table.currentOrder = null; syncState('tables');
+      
+      const modal = document.getElementById("vietqr-payment-modal"); if(modal) modal.remove();
+      closeMobileBillFullscreen();
+      
+      addSystemNotification(`Đã thanh toán bàn [${oldTableName.toUpperCase()}] - Số tiền: ${formatVND(oldTotalPrice)}`, 'success');
+
+      await sendDataToSheets("checkout_order", { order_id: orderId });
+    }
+
+    function switchKitchenMode(mode) {
+      kitchenViewMode = mode;
+      document.getElementById("ktab-by-order").className = mode === 'by-order' ? "px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md" : "px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition";
+      document.getElementById("ktab-by-dish").className = mode === 'by-dish' ? "px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md" : "px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition";
+      document.getElementById("kitchen-container-orders").classList.toggle("hidden", mode !== 'by-order');
+      document.getElementById("kitchen-container-dishes").classList.toggle("hidden", mode !== 'by-dish');
+      renderKitchenDashboard();
+    }
+
+    function renderKitchenDashboard() {
+      if(kitchenViewMode === 'by-order') {
+        const container = document.getElementById("kitchen-container-orders"); if(!container) return;
+        const actives = Object.values(tablesState).filter(t => {
+          if (t.status !== 'occupied' || !t.currentOrder || !t.currentOrder.items) return false;
+          return t.currentOrder.items.some(item => {
+            const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+            return !isDrink && item.status !== 'served';
+          });
+        });
+        
+        if(actives.length === 0) { 
+          container.innerHTML = `<div class="col-span-3 bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 text-xs font-black uppercase tracking-wider shadow-sm">Hiện chưa có món ăn nào chờ bếp chế biến.</div>`; 
+          return; 
+        }
+        
+        let htmlBuffer = "";
+        for(let i=0; i<actives.length; i++) {
+          const t = actives[i]; const ord = t.currentOrder; let itemsHtml = "";
+          if(ord.items) {
+            for(let j=0; j<ord.items.length; j++) {
+              const item = ord.items[j];
+              const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+              if (isDrink) continue;
+              
+              let color = item.status === 'served' ? "opacity-35 line-through text-slate-505 bg-slate-50" : "text-slate-900 bg-white border border-slate-205";
+              let opBtn = item.status === 'served' 
+                ? `<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>` 
+                : `<button onclick="advanceKitchenItemStatus('${t.name}', '${item.item_id}')" class="text-[10px] px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg transition shadow-sm active:scale-95">Xong</button>`;
+              
+              itemsHtml += `
+              <div class="p-3 rounded-xl flex items-center justify-between border border-slate-200 shadow-sm ${color}">
+                <div class="flex items-center space-x-2">
+                  <span class="font-black text-base md:text-lg text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-lg leading-none">&times;${item.qty}</span>
+                  <span class="font-extrabold text-sm md:text-base text-slate-800 tracking-tight">${item.item_name}</span>
+                </div>
+                <div>${opBtn}</div>
+              </div>`;
+            }
+          }
+          
+          htmlBuffer += `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-premium space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+              <span class="font-black text-slate-900 text-xs capitalize bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Bàn: ${t.name}</span>
+              <span class="text-[10px] font-mono font-bold text-slate-400">#${ord.order_id}</span>
+            </div>
+            ${ord.note ? `<div class="p-2.5 bg-rose-50 border border-rose-100 text-rose-700 rounded-xl text-[10px] font-bold">⚠️ Ghi chú: ${ord.note}</div>` : ''}
+            <div class="space-y-1.5">${itemsHtml}</div>
+          </div>`;
+        }
+        container.innerHTML = htmlBuffer; if (typeof lucide !== 'undefined') lucide.createIcons();
+      } else {
+        const tbody = document.getElementById("kitchen-dish-table-rows"); if(!tbody) return;
+        const aggregate = {}; const tablesArr = Object.values(tablesState);
+        for(let i=0; i<tablesArr.length; i++) {
+          const t = tablesArr[i];
+          if(t.currentOrder && t.currentOrder.items) {
+            for(let j=0; j<t.currentOrder.items.length; j++) {
+              const item = t.currentOrder.items[j];
+              const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+              if (isDrink) continue;
+              
+              if(item.status !== 'served') {
+                if(!aggregate[item.item_id]) { aggregate[item.item_id] = { name: item.item_name, totalQty: 0, details: [] }; }
+                aggregate[item.item_id].totalQty += item.qty; aggregate[item.item_id].details.push({ tableName: t.name, qty: item.qty, status: item.status });
+              }
+            }
+          }
+        }
+        const arr = Object.entries(aggregate); 
+        if(arr.length === 0) { 
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-slate-500 text-xs font-bold uppercase tracking-wider">Không có món ăn nào chờ làm bếp.</td></tr>`; 
+          return; 
+        }
+        tbody.innerHTML = arr.map(([itemId, data]) => `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-150">
+            <td class="px-6 py-4 font-black text-slate-900 text-sm md:text-base tracking-tight">${data.name}</td>
+            <td class="px-6 py-4 text-center">
+              <span class="bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-sm px-3 py-1.5 rounded-xl shadow-xs">${data.totalQty} phần</span>
+            </td>
+            <td class="px-6 py-4 max-w-xs">
+              ${data.details.map(d => `<span class="inline-block text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 mr-1.5 capitalize mb-1 font-bold">Bàn ${d.tableName} (&times;${d.qty})</span>`).join("")}
+            </td>
+            <td class="px-6 py-4 text-right">
+              <button onclick="advanceMassDishKitchenStatus('${itemId}')" class="px-3.5 py-2 bg-white border border-slate-255 hover:bg-slate-55 text-amber-700 font-bold text-xs rounded-xl shadow-xs transition active:scale-95">Duyệt nhanh</button>
+            </td>
+          </tr>`).join("");
+      }
+    }
+
+    function advanceKitchenItemStatus(tableName, itemId) {
+      const order = tablesState[tableName].currentOrder; if(!order || !order.items) return;
+      const matched = order.items.find(i => i.item_id === itemId); if(!matched) return;
+      
+      matched.status = 'served'; 
+      syncState('tables'); 
+      renderKitchenDashboard(); 
+      renderBarDashboard(); 
+      updateDashboardData(); 
+      
+      sendDataToSheets("update_item_status", { order_id: order.order_id, item_id: itemId, status: 'served' });
+    }
+
+    async function advanceMassDishKitchenStatus(itemId) {
+      let ordersToUpdate = [];
+      
+      Object.values(tablesState).forEach(table => {
+        if (table.status === 'occupied' && table.currentOrder && table.currentOrder.items) {
+          table.currentOrder.items.forEach(item => {
+            if (item.item_id === itemId && item.status !== 'served') { 
+              item.status = 'served'; 
+              ordersToUpdate.push({ order_id: table.currentOrder.order_id, item_id: itemId, status: 'served' }); 
+            }
+          });
+        }
+      });
+      
+      if (ordersToUpdate.length === 0) return;
+      
+      syncState('tables'); 
+      renderKitchenDashboard(); 
+      renderBarDashboard(); 
+      updateDashboardData();
+      
+      const promises = ordersToUpdate.map(payload => 
+        fetch(WEB_APP_URL, { 
+          method: "POST", 
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+          body: JSON.stringify({ action: "update_item_status", ...payload }) 
+        })
+      );
+      Promise.all(promises).catch(e => console.error(e));
+    }
+
+    let barViewMode = 'by-order';
+    
+    function switchBarMode(mode) {
+      barViewMode = mode;
+      document.getElementById("bar-tab-by-order").className = mode === 'by-order' ? "px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md" : "px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition";
+      document.getElementById("bar-tab-by-dish").className = mode === 'by-dish' ? "px-4 py-2 text-xs font-black rounded-lg bg-amber-500 text-slate-950 shadow-md" : "px-4 py-2 text-xs font-extrabold rounded-lg text-slate-655 hover:bg-slate-50 hover:text-slate-900 transition";
+      document.getElementById("bar-container-orders").classList.toggle("hidden", mode !== 'by-order');
+      document.getElementById("bar-container-dishes").classList.toggle("hidden", mode !== 'by-dish');
+      renderBarDashboard();
+    }
+
+    function renderBarDashboard() {
+      if(barViewMode === 'by-order') {
+        const container = document.getElementById("bar-container-orders"); if(!container) return;
+        const actives = Object.values(tablesState).filter(t => {
+          if (t.status !== 'occupied' || !t.currentOrder || !t.currentOrder.items) return false;
+          return t.currentOrder.items.some(item => {
+            const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+            return isDrink && item.status !== 'served';
+          });
+        });
+        
+        if(actives.length === 0) { 
+          container.innerHTML = `<div class="col-span-3 bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 text-xs font-black uppercase tracking-wider shadow-sm">Hiện chưa có đồ uống nào chờ pha chế.</div>`; 
+          return; 
+        }
+        
+        let htmlBuffer = "";
+        for(let i=0; i<actives.length; i++) {
+          const t = actives[i]; const ord = t.currentOrder; let itemsHtml = "";
+          for(let j=0; j<ord.items.length; j++) {
+            const item = ord.items[j];
+            const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+            if (!isDrink) continue;
+            
+            let color = item.status === 'served' ? "opacity-35 line-through text-slate-505 bg-slate-50" : "text-slate-900 bg-white border border-slate-205";
+            let opBtn = item.status === 'served' 
+              ? `<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i>` 
+              : `<button onclick="advanceBarItemStatus('${t.name}', '${item.item_id}')" class="text-[10px] px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg transition shadow-sm active:scale-95">Xong</button>`;
+            
+            itemsHtml += `
+            <div class="p-3 rounded-xl flex items-center justify-between border border-slate-200 shadow-sm ${color}">
+              <div class="flex items-center space-x-2">
+                <span class="font-black text-base md:text-lg text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-lg leading-none">&times;${item.qty}</span>
+                <span class="font-extrabold text-sm md:text-base text-slate-800 tracking-tight">${item.item_name}</span>
+              </div>
+              <div>${opBtn}</div>
+            </div>`;
+          }
+          
+          htmlBuffer += `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-premium space-y-3">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+              <span class="font-black text-slate-900 text-xs capitalize bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">Bàn: ${t.name}</span>
+              <span class="text-[10px] font-mono font-bold text-slate-400">#${ord.order_id}</span>
+            </div>
+            ${ord.note ? `<div class="p-2.5 bg-rose-50 border border-rose-100 text-rose-700 rounded-xl text-[10px] font-bold">⚠️ Ghi chú: ${ord.note}</div>` : ''}
+            <div class="space-y-1.5">${itemsHtml}</div>
+          </div>`;
+        }
+        container.innerHTML = htmlBuffer; if (typeof lucide !== 'undefined') lucide.createIcons();
+      } else {
+        const tbody = document.getElementById("bar-dish-table-rows"); if(!tbody) return;
+        const aggregate = {}; const tablesArr = Object.values(tablesState);
+        for(let i=0; i<tablesArr.length; i++) {
+          const t = tablesArr[i];
+          if(t.currentOrder && t.currentOrder.items) {
+            for(let j=0; j<t.currentOrder.items.length; j++) {
+              const item = t.currentOrder.items[j];
+              const isDrink = flatMenuItemsCache.find(f => f.id === item.item_id)?.categoryId === 'do_uong';
+              if (!isDrink) continue;
+              
+              if(item.status !== 'served') {
+                if(!aggregate[item.item_id]) { aggregate[item.item_id] = { name: item.item_name, totalQty: 0, details: [] }; }
+                aggregate[item.item_id].totalQty += item.qty; aggregate[item.item_id].details.push({ tableName: t.name, qty: item.qty, status: item.status });
+              }
+            }
+          }
+        }
+        const arr = Object.entries(aggregate); 
+        if(arr.length === 0) { 
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-slate-500 text-xs font-bold uppercase tracking-wider">Không có đồ uống nào chờ pha chế.</td></tr>`; 
+          return; 
+        }
+        tbody.innerHTML = arr.map(([itemId, data]) => `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-150">
+            <td class="px-6 py-4 font-black text-slate-900 text-sm md:text-base tracking-tight">${data.name}</td>
+            <td class="px-6 py-4 text-center">
+              <span class="bg-blue-50 border border-blue-200 text-blue-700 font-extrabold text-sm px-3 py-1.5 rounded-xl shadow-xs">${data.totalQty} phần</span>
+            </td>
+            <td class="px-6 py-4 max-w-xs">
+              ${data.details.map(d => `<span class="inline-block text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 mr-1.5 capitalize mb-1 font-bold">Bàn ${d.tableName} (&times;${d.qty})</span>`).join("")}
+            </td>
+            <td class="px-6 py-4 text-right">
+              <button onclick="advanceMassDishBarStatus('${itemId}')" class="px-3.5 py-2 bg-white border border-slate-255 hover:bg-slate-55 text-amber-700 font-bold text-xs rounded-xl shadow-xs transition active:scale-95">Duyệt nhanh</button>
+            </td>
+          </tr>`).join("");
+      }
+    }
+
+    function advanceBarItemStatus(tableName, itemId) {
+      const order = tablesState[tableName].currentOrder; if(!order || !order.items) return;
+      const matched = order.items.find(i => i.item_id === itemId); if(!matched) return;
+      
+      matched.status = 'served'; 
+      syncState('tables'); 
+      renderKitchenDashboard(); 
+      renderBarDashboard(); 
+      updateDashboardData(); 
+      
+      sendDataToSheets("update_item_status", { order_id: order.order_id, item_id: itemId, status: 'served' });
+    }
+
+    function advanceMassDishBarStatus(itemId) {
+      advanceMassDishKitchenStatus(itemId);
+    }
+
+    function renderMenuManagementTable() {
+      const tbody = document.getElementById("menu-mgr-table-rows"); if(!tbody) return;
+      const searchKey = document.getElementById("menu-search-input").value.toLowerCase(); 
+      const catFilter = document.getElementById("menu-filter-category").value;
+      let htmlBuffer = "";
+      
+      for (let i = 0; i < menuData.length; i++) {
+        const cat = menuData[i]; if(catFilter !== 'all' && cat.id !== catFilter) continue;
+        for (let j = 0; j < cat.items.length; j++) {
+          const item = cat.items[j]; if(searchKey && !item.name.toLowerCase().includes(searchKey)) continue;
+          
+          htmlBuffer += `
+          <tr class="hover:bg-slate-50 transition border-b border-slate-100">
+            <td class="px-6 py-4.5 font-black text-slate-900 text-xs">${item.name}</td>
+            <td class="px-6 py-4.5 text-[10px] font-bold text-slate-500 uppercase tracking-widest">${cat.name}</td>
+            <td class="px-6 py-4.5">
+              <input type="number" step="1000" value="${item.price}" onchange="updateDishPriceInline('${item.id}', this.value)" class="w-24 px-2 py-1.5 bg-white border border-slate-250 rounded-xl text-xs font-bold text-slate-800 focus:outline-none">
+            </td>
+            <td class="px-6 py-4.5 text-center">
+              <button onclick="toggleDishAvailability('${item.id}', ${!item.available})" class="px-3 py-1.5 rounded-xl font-black text-xs border ${item.available ? 'bg-emerald-50 text-emerald-800 border-emerald-250' : 'bg-rose-50 text-rose-700 border-rose-250'}">${item.available ? 'Còn hàng' : 'Hết món'}</button>
+            </td>
+            <td class="px-6 py-4.5 text-right text-[10px] font-black text-slate-400 uppercase tracking-wider">Tự động</td>
+          </tr>`;
+        }
+      }
+      tbody.innerHTML = htmlBuffer || `<tr><td colspan="5" class="text-center py-10 text-slate-400 text-xs font-black uppercase tracking-wider">Không tìm thấy món ăn nào.</td></tr>`;
+    }
+    
+    function filterMenuManagement() { renderMenuManagementTable(); }
+
+    function toggleDishAvailability(itemId, newState) {
+      menuData.forEach(cat => { const found = cat.items.find(i => i.id === itemId); if(found) found.available = newState; }); syncState('menu');
+      const flat = flatMenuItemsCache.find(i => i.id === itemId); 
+      if (flat) {
+        sendDataToSheets("sync_menu_status", { item_id: itemId, item_name: flat.name, available: newState });
+      }
+      addSystemNotification(`Cập nhật [${flat?.name}] -> ${newState ? 'Còn hàng' : 'Hết món'}`, 'info');
+      renderMenuManagementTable(); renderSimulatorMenu();
+    }
+    
+    function updateDishPriceInline(itemId, rawValue) {
+      const newPrice = parseInt(rawValue); if(isNaN(newPrice) || newPrice < 0) return;
+      menuData.forEach(cat => { const found = cat.items.find(i => i.id === itemId); if(found) found.price = newPrice; }); 
+      syncState('menu');
+      renderSimulatorMenu();
+      const flat = flatMenuItemsCache.find(i => i.id === itemId); 
+      addSystemNotification(`Giá [${flat?.name}] đã đổi -> ${formatVND(newPrice)}`, 'info');
+      if (flat) {
+         sendDataToSheets("update_dish_price", { item_id: itemId, new_price: newPrice });
+      }
+    }
+
+    function populateSimulatorSelectors() { document.getElementById("sim-table-select").innerHTML = TABLE_NAMES.map(name => `<option value="${name}" class="capitalize">${name}</option>`).join(""); }
+    
+    function renderSimulatorMenu() {
+      let htmlBuffer = "";
+      for (let i = 0; i < menuData.length; i++) {
+        const cat = menuData[i]; let itemsHtml = "";
+        for (let j = 0; j < cat.items.length; j++) {
+          const item = cat.items[j];
+          itemsHtml += `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between items-center ${!item.available ? 'opacity-30 pointer-events-none' : ''}">
+            <div class="text-slate-800 font-bold text-xs">
+              <div>${item.name}</div>
+              <div class="text-amber-700 font-extrabold mt-0.5">${formatVND(item.price)}</div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="adjustSimCartQty('${item.id}', -1)" class="w-6 h-6 bg-slate-200 hover:bg-slate-350 text-slate-850 font-bold rounded text-xs select-none shadow-xs">-</button>
+              <span id="sim-qty-lbl-${item.id}" class="text-xs font-black text-slate-800 w-4 text-center select-none">${simulatorCart[item.id] || 0}</span>
+              <button onclick="adjustSimCartQty('${item.id}', 1)" class="w-6 h-6 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-xs select-none shadow-xs">+</button>
+            </div>
+          </div>`;
+        }
+        htmlBuffer += `
+        <div class="space-y-2">
+          <h5 class="text-slate-550 text-[10px] font-black uppercase tracking-widest border-l-2 border-amber-500 pl-2">${cat.name}</h5>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${itemsHtml}</div>
+        </div>`;
+      }
+      document.getElementById("sim-menu-container").innerHTML = htmlBuffer;
+      populateSimulatorSelectors(); updateSimulatorSummaryLabels();
+    }
+
+    function adjustSimCartQty(itemId, delta) {
+      const matched = menuItemsMap.get(itemId); if(!matched || !matched.available) return;
+      const next = (simulatorCart[itemId] || 0) + delta; if(next <= 0) delete simulatorCart[itemId]; else simulatorCart[itemId] = next;
+      const lbl = document.getElementById("sim-qty-lbl-" + itemId); if(lbl) lbl.innerText = simulatorCart[itemId] || 0;
+      updateSimulatorSummaryLabels();
+    }
+    
+    function updateSimulatorSummaryLabels() {
+      let q = 0; let m = 0; const cartEntries = Object.entries(simulatorCart);
+      for (let i = 0; i < cartEntries.length; i++) { const [id, qty] = cartEntries[i]; const d = menuItemsMap.get(id); if(d) { q += qty; m += (qty * d.price); } }
+      document.getElementById("sim-summary-count").innerText = `${q} món`; document.getElementById("sim-summary-money").innerText = formatVND(m);
+    }
+
+    async function submitSimulatedOrder() {
+      const targetTable = document.getElementById("sim-table-select").value; const noteText = document.getElementById("sim-note-input").value.trim();
+      const itemsList = []; let totalQty = 0; let totalPrice = 0;
+      Object.entries(simulatorCart).forEach(([id, qty]) => { const d = menuItemsMap.get(id); if(d) { totalQty += qty; totalPrice += (qty * d.price); itemsList.push({ item_id: id, item_name: d.name, qty: qty, unit_price: d.price, line_total: qty * d.price, status: 'pending' }); } });
+      if(itemsList.length === 0) return alert("Chọn món trước!");
+      
+      const currentTableState = tablesState[targetTable];
+      if(currentTableState.status === 'occupied' && currentTableState.currentOrder) {
+        const existingOrder = currentTableState.currentOrder; if(!existingOrder.items) existingOrder.items = [];
+        itemsList.forEach(newItem => { 
+          const matchOld = existingOrder.items.find(o => o.item_id === newItem.item_id && o.status === 'pending'); 
+          if(matchOld) { 
+            matchOld.qty += newItem.qty; 
+            matchOld.line_total = matchOld.qty * matchOld.unit_price; 
+          } else { 
+            existingOrder.items.push({...newItem}); 
+          } 
+        });
+        existingOrder.total_qty += totalQty; existingOrder.total_price += totalPrice; if(noteText) existingOrder.note += (" | " + noteText);
+      } else {
+        tablesState[targetTable] = { name: targetTable, status: 'occupied', currentOrder: { order_id: generateId(), table_name: targetTable, note: noteText, total_qty: totalQty, total_price: totalPrice, created_at: new Date().toISOString(), items: [...itemsList] } };
+      }
+      syncState('tables'); trừKhoKhiGoiMon(itemsList); 
+      
+      simulatorCart = {}; document.getElementById("sim-note-input").value = ""; renderSimulatorMenu(); updateDashboardData();
+      addSystemNotification(`Đơn bàn [${targetTable.toUpperCase()}] được tạo/cập nhật`, 'new');
+
+      const payloadToSync = { ...tablesState[targetTable].currentOrder, total_qty: totalQty, total_price: totalPrice, items: itemsList };
+      await sendDataToSheets("save_order", { data: payloadToSync });
+    }
+
+    function viewDetailInvoice(orderId) {
+      const inv = invoicesHistory.find(h => h.order_id === orderId); if (!inv) return;
+      const billModal = document.createElement("div"); 
+      billModal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fadeIn"; 
+      billModal.id = "detail-bill-modal";
+      
+      let itemsHtml = "";
+      if(inv.items) {
+        itemsHtml = inv.items.map(item => `
+        <div class="flex justify-between items-start text-xs border-b border-slate-100 pb-2.5 pt-1.5 text-slate-800 font-extrabold">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-slate-900">${item.item_name}</div>
+            <div class="text-slate-505 font-semibold">${formatVND(item.unit_price)} &times; ${item.qty}</div>
+          </div>
+          <span class="font-black text-slate-955 font-mono">${formatVND(item.line_total)}</span>
+        </div>`).join("");
+      }
+      billModal.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 max-w-sm w-full space-y-4 max-h-[85vh] flex flex-col overflow-hidden">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-2.5 shrink-0">
+            <div class="flex items-center gap-1.5 text-slate-900 font-black"><i data-lucide="receipt" class="text-amber-600 w-5 h-5"></i><span>Chi Tiết Hóa Đơn</span></div>
+            <button onclick="document.getElementById('detail-bill-modal').remove()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-650 hover:text-slate-950 font-black transition flex items-center justify-center text-sm">&times;</button>
+          </div>
+          <div class="flex-1 overflow-y-auto custom-scrollbar space-y-3 text-slate-655 pr-1 text-xs">
+            <div class="text-center space-y-0.5 border-b border-dashed border-slate-200 pb-2.5">
+              <h4 class="font-black text-slate-955 text-sm uppercase tracking-wide">BIA VƯỜN NHÀ BI</h4>
+              <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Mạo Khê, Đông Triều, Quảng Ninh</p>
+            </div>
+            <div class="space-y-1 font-bold text-[10px] text-slate-500 bg-slate-55 border p-3 rounded-2xl">
+              <div>• Mã hóa đơn: <span class="font-mono font-black text-slate-800">#${inv.order_id}</span></div>
+              <div class="capitalize">• Vị trí: <span class="text-slate-850 font-black">${inv.table_name}</span></div>
+              <div>• Thời gian: <span class="text-slate-850 font-black">${inv.created_at ? new Date(inv.created_at).toLocaleString('vi-VN') : 'Vừa xong'}</span></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Danh sách món ăn:</div>
+              <div class="space-y-2 max-h-60 overflow-y-auto">${itemsHtml}</div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200 text-right">
+            <div class="text-xs font-black text-slate-500">TỔNG TIỀN THANH TOÁN</div>
+            <div class="text-xl font-black text-emerald-600">${formatVND(inv.total_price)}</div>
+          </div>
+        </div>`;
+      document.body.appendChild(billModal);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+    
+    function triggerNewOrderAlert(tableName, isUpdate) {
+      if (isSoundEnabled) {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc1 = audioCtx.createOscillator(); const gain1 = audioCtx.createGain(); osc1.connect(gain1); gain1.connect(audioCtx.destination); osc1.frequency.setValueAtTime(587.33, audioCtx.currentTime); gain1.gain.setValueAtTime(0.2, audioCtx.currentTime); gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15); osc1.start(); osc1.stop(audioCtx.currentTime + 0.15);
+          setTimeout(() => { const osc2 = audioCtx.createOscillator(); const gain2 = audioCtx.createGain(); osc2.connect(gain2); gain2.connect(audioCtx.destination); osc2.frequency.setValueAtTime(880, audioCtx.currentTime); gain2.gain.setValueAtTime(0.2, audioCtx.currentTime); gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3); osc2.start(); osc2.stop(audioCtx.currentTime + 0.3); }, 100);
+        } catch (e) { console.log(e); }
+      }
+      addSystemNotification(`Bàn [${tableName.toUpperCase()}] ${isUpdate ? 'gọi thêm món!' : 'mở bàn mới!'}`, isUpdate ? 'info' : 'new');
+    }
+
+    function triggerBeerAlert(tableName, addedQty) {
+      if (isSoundEnabled) {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          [0, 0.15, 0.3].forEach((timeOffset) => { setTimeout(() => { const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.connect(gain); gain.connect(audioCtx.destination); osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime); gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1); }, timeOffset * 1000); });
+        } catch (e) { console.log(e); }
+      }
+      addSystemNotification(`Bàn [${tableName.toUpperCase()}] gọi gấp +${addedQty} bia hơi!`, 'beer');
+    }
+
+    function handleQuickBeerTap(beerId, beerName) {
+      if (!selectedPosTable) { alert("Vui lòng click chọn 1 BÀN ở sơ đồ phía trước!"); return; }
+      
+      const recipe = MON_RECIPES[beerId];
+      if (recipe && inventoryData && inventoryData.length > 0) {
+        const nguyenLieu = inventoryData.find(i => i.id === recipe.ing_id);
+        if (nguyenLieu) {
+          const currentOrdered = quickBeerPendingCounts[beerId] || 0;
+          const maxAvailable = Math.floor(nguyenLieu.stock / recipe.qty);
+          if (maxAvailable <= currentOrdered) {
+            alert(`Kho hết nguyên liệu để thêm ${beerName}! Vui lòng nhập hàng.`);
+            return;
+          }
+        }
+      }
+
+      if (!quickBeerPendingCounts[beerId]) quickBeerPendingCounts[beerId] = 0;
+      quickBeerPendingCounts[beerId]++;
+      
+      const currentCount = quickBeerPendingCounts[beerId];
+      const lblCount = document.getElementById(`qb-count-${beerId}`);
+      if (lblCount) {
+        lblCount.innerHTML = `<span class="quick-beer-badge animate-pulse">+${currentCount}</span>`;
+      }
+
+      if (quickBeerTimers[beerId]) clearTimeout(quickBeerTimers[beerId]);
+      quickBeerTimers[beerId] = setTimeout(() => {
+        const finalCount = quickBeerPendingCounts[beerId];
+        quickBeerPendingCounts[beerId] = 0; 
+        if (lblCount) lblCount.innerHTML = '';
+        executeQuickBeerSubmit(beerId, beerName, finalCount);
+      }, 1500); 
+    }
+
+    async function executeQuickBeerSubmit(beerId, beerName, count) {
+      const table = tablesState[selectedPosTable]; 
+      const beerDish = menuItemsMap.get(beerId);
+      if (!beerDish) return;
+      
+      const newBeerSheetPayload = { item_id: beerId, item_name: beerName, qty: count, unit_price: beerDish.price, line_total: beerDish.price * count, status: 'pending' };
+
+      if (table.status === 'empty' || !table.currentOrder) {
+        table.status = 'occupied';
+        table.currentOrder = {
+          order_id: generateId(), table_name: selectedPosTable, note: "", total_qty: count, total_price: beerDish.price * count, created_at: new Date().toISOString(),
+          items: [{ ...newBeerSheetPayload }]
+        };
+      } else {
+        const existingOrder = table.currentOrder; if(!existingOrder.items) existingOrder.items = [];
+        const matchItem = existingOrder.items.find(i => i.item_id === beerId && i.status === 'pending');
+        if (matchItem) { matchItem.qty += count; matchItem.line_total = matchItem.qty * matchItem.unit_price; } 
+        else { existingOrder.items.push({ ...newBeerSheetPayload }); }
+        existingOrder.total_qty += count; 
+        existingOrder.total_price += (beerDish.price * count);
+      }
+      
+      syncState('tables');
+      trừKhoKhiGoiMon([{ item_id: beerId, qty: count }]);
+      updatePosBillPanel();
+      renderPosTableGrid();
+      triggerBeerAlert(selectedPosTable, count);
+
+      const payloadToSync = { ...table.currentOrder, total_qty: count, total_price: beerDish.price * count, items: [newBeerSheetPayload] };
+      await sendDataToSheets("save_order", { data: payloadToSync });
+    }
+
+    function printTemporaryBill() {
+      if(!selectedPosTable || !tablesState[selectedPosTable].currentOrder) return;
+      const table = tablesState[selectedPosTable]; 
+      const order = table.currentOrder;
+      
+      const billModal = document.createElement("div"); 
+      billModal.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[120] p-4 animate-fadeIn"; 
+      billModal.id = "temp-bill-modal";
+      
+      let itemsHtml = "";
+      if(order.items) {
+        itemsHtml = order.items.map(item => `
+        <div class="flex justify-between items-start text-xs border-b border-slate-100 pb-2.5 pt-1.5 text-slate-800 font-extrabold">
+          <div class="space-y-0.5">
+            <div class="font-extrabold text-slate-900">${item.item_name}</div>
+            <div class="text-slate-500 font-semibold">${formatVND(item.unit_price)} &times; ${item.qty}</div>
+          </div>
+          <span class="font-black text-slate-900 font-mono">${formatVND(item.line_total)}</span>
+        </div>`).join("");
+      }
+      
+      billModal.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 max-w-sm w-full space-y-4 max-h-[85vh] flex flex-col overflow-hidden animate-fadeIn">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-2.5 shrink-0">
+            <div class="flex items-center gap-1.5 text-slate-900 font-black"><i data-lucide="receipt" class="text-amber-600 w-5 h-5"></i><span>Phiếu Tạm Tính</span></div>
+            <button onclick="document.getElementById('temp-bill-modal').remove()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-655 hover:text-slate-950 font-black transition flex items-center justify-center text-sm">&times;</button>
+          </div>
+          <div class="flex-1 overflow-y-auto custom-scrollbar space-y-3 text-slate-655 pr-1 text-xs">
+            <div class="text-center space-y-0.5 border-b border-dashed border-slate-200 pb-2.5">
+              <h4 class="font-black text-slate-900 text-sm uppercase tracking-wide">BIA VƯỜN NHÀ BI</h4>
+              <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Mạo Khê, Đông Triều, Quảng Ninh</p>
+            </div>
+            <div class="space-y-1 font-bold text-[10px] text-slate-500 bg-slate-50 border p-3 rounded-2xl">
+              <div>• Bàn: <span class="text-slate-800 font-black capitalize">${table.name}</span></div>
+              <div>• Mã hóa đơn: <span class="font-mono font-black text-slate-800">#${order.order_id}</span></div>
+              <div>• Giờ in tạm tính: <span class="text-slate-850 font-black">${new Date().toLocaleTimeString('vi-VN')} - ${new Date().toLocaleDateString('vi-VN')}</span></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Danh sách món ăn:</div>
+              <div class="space-y-2 max-h-60 overflow-y-auto">${itemsHtml}</div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200 text-right shrink-0">
+            <div class="text-xs font-black text-slate-500">TỔNG TẠM TÍNH</div>
+            <div class="text-xl font-black text-amber-600">${formatVND(order.total_price)}</div>
+          </div>
+          <div class="pt-1 shrink-0">
+            <button onclick="document.getElementById('temp-bill-modal').remove()" class="w-full py-3 bg-slate-900 hover:bg-slate-850 text-white font-extrabold text-xs rounded-xl shadow active:scale-95 transition">Đóng Hóa Đơn Tạm Tính</button>
+          </div>
+        </div>`;
+        
+      document.body.appendChild(billModal);
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    let isCustomFormOpen = false;
+    let customFormQty = 1;
+    
+    function toggleCustomItemForm() {
+      const form = document.getElementById("custom-item-form");
+      isCustomFormOpen = !isCustomFormOpen;
+      if (isCustomFormOpen) {
+        form.classList.remove("hidden");
+        document.getElementById("custom-item-name").focus();
+        customFormQty = 1;
+        document.getElementById("custom-item-qty").innerText = "1";
+      } else {
+        form.classList.add("hidden");
+        document.getElementById("custom-item-name").value = "";
+        document.getElementById("custom-item-price").value = "";
+      }
+    }
+    
+    function adjustCustomFormQty(delta) {
+      customFormQty = Math.max(1, customFormQty + delta);
+      document.getElementById("custom-item-qty").innerText = customFormQty;
+    }
+    
+    function addCustomOffMenuItem() {
+      const nameInput = document.getElementById("custom-item-name").value.trim();
+      const priceInputStr = document.getElementById("custom-item-price").value.trim();
+      if (!nameInput) return alert("Vui lòng nhập tên món!");
+      const price = parseInt(priceInputStr.replace(/[^0-9]/g, ""), 10);
+      if (isNaN(price) || price < 0) return alert("Vui lòng nhập đơn giá hợp lệ!");
+      
+      const customId = "custom_off_" + Date.now();
+      const customItem = { id: customId, name: `${nameInput} (Yêu cầu riêng)`, price: price, available: true, isCustom: true };
+      
+      menuItemsMap.set(customId, customItem);
+      flatMenuItemsCache.push({ ...customItem, categoryId: "khai_vi", categoryName: "Khai vị" });
+      temporaryModalCart[customId] = customFormQty;
+      
+      toggleCustomItemForm();
+      renderModalItems();
+      addSystemNotification(`Đã thêm ${customFormQty} phần [${customItem.name}]`, 'info');
+    }
+
+    function overrideItemPriceInline(itemId) {
+      const item = menuItemsMap.get(itemId);
+      if (!item) return;
+      const newPriceStr = prompt(`Nhập đơn giá tùy chỉnh cho món [${item.name}]:`, item.price);
+      if (newPriceStr === null) return;
+      const newPrice = parseInt(newPriceStr.replace(/[^0-9]/g, ""), 10);
+      if (isNaN(newPrice) || newPrice < 0) return alert("Đơn giá nhập không hợp lệ!");
+      
+      const customId = "custom_" + itemId + "_" + Date.now();
+      const customItem = { id: customId, name: `${item.name} (Tùy chỉnh)`, price: newPrice, available: true, isCustom: true };
+      
+      menuItemsMap.set(customId, customItem);
+      flatMenuItemsCache.push({ ...customItem, categoryId: item.categoryId || "khai_vi", categoryName: item.categoryName || "Khai vị" });
+      temporaryModalCart[customId] = 1;
+      
+      renderModalItems();
+      addSystemNotification(`Đã tạo [${customItem.name}] với giá ${formatVND(newPrice)}`, 'info');
+    }
+
+    function addSystemNotification(message, type = 'info') {}
+    
+    function clearNotificationBoard() {}
+    
+    function loadNotificationsFromCache() {}
+
+    async function addItemNotePrompt(itemId, status) {
+      if (!selectedPosTable) return;
+      const table = tablesState[selectedPosTable];
+      if (!table || table.status === 'empty' || !table.currentOrder) return;
+      
+      const order = table.currentOrder;
+      const matched = order.items.find(i => i.item_id === itemId && i.status === status);
+      if (!matched) return;
+      
+      const existingNote = matched.note || "";
+      const inputNote = prompt(`Nhập ghi chú cho món [${matched.item_name.split(" (Ghi chú:")[0]}] (ví dụ: ít cay, giòn, không hành...):`, existingNote);
+      if (inputNote === null) return;
+      
+      const trimmedNote = inputNote.trim();
+      matched.note = trimmedNote;
+      
+      // Cập nhật lại tên hiển thị nếu có ghi chú
+      const cleanName = matched.item_name.split(" (Ghi chú:")[0];
+      if (trimmedNote) {
+        matched.item_name = `${cleanName} (Ghi chú: ${trimmedNote})`;
+      } else {
+        matched.item_name = cleanName;
+      }
+      
+      syncState('tables');
+      updatePosBillPanel();
+      if (isSoundEnabled) SoundSystem.playPop();
+      
+      // Đồng bộ ghi chú món lên Google Sheets (gửi payload với số lượng = 0 để cập nhật)
+      isSyncing = true;
+      updateSyncIndicator('syncing');
+      localTableActionTimers[selectedPosTable] = Date.now();
+      const payloadToSync = {
+        ...order,
+        total_qty: 0,
+        total_price: 0,
+        items: [{
+          ...matched,
+          qty: 0,
+          line_total: 0
+        }]
+      };
+      await sendDataToSheets("save_order", { data: payloadToSync });
+      isSyncing = false;
+      updateSyncIndicator('success');
+    }
+
+    function toggleSoundSystem() {
+      isSoundEnabled = !isSoundEnabled;
+      const statusText = document.getElementById("sound-status-text");
+      const btn = document.getElementById("toggle-sound-btn");
+      if (btn) {
+        const icon = btn.querySelector("i");
+        if (isSoundEnabled) {
+          btn.className = "flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-250/60 text-xs font-black px-3.5 py-1.5 rounded-xl transition duration-150";
+          if (statusText) statusText.innerText = "Âm thanh: BẬT";
+          if (icon) icon.setAttribute("data-lucide", "volume-2");
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          SoundSystem.playClick();
+        } else {
+          btn.className = "flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-250/60 text-xs font-black px-3.5 py-1.5 rounded-xl transition duration-150";
+          if (statusText) statusText.innerText = "Âm thanh: TẮT";
+          if (icon) icon.setAttribute("data-lucide", "volume-x");
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
